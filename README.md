@@ -24,7 +24,8 @@ Scanning works straight away. Sign-in and sending need Supabase.
 1. Create a project, then copy `.env.example` to `.env` and fill in its URL and publishable key.
    Set the same two variables on your host.
 2. Create the table, the file store and their access rules:
-   `npx supabase login`, `npx supabase link`, `npx supabase db push`.
+   `npx supabase login`, `npx supabase link`, `npx supabase db push --remote`.
+   Or turn on **Deploy to production** in the Supabase GitHub integration, with `.` as the working directory.
 3. **Email codes:** under Authentication > Emails, paste `supabase/templates/code.html` into both the
    "Confirm signup" and "Magic link" templates. Without this, customers get a link and no code.
    Add your own SMTP sender before launch, because the built-in one only sends a few emails an hour.
