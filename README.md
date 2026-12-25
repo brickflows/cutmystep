@@ -17,22 +17,23 @@ npm test         # scanner, contact details and database rules
 npm run build    # type check, then build to dist/
 ```
 
-Scanning works straight away. Sign-in and sending need Supabase.
+## Supabase
 
-## Connect Supabase
+The site uses the project set in `src/config.ts`, so uploads you send while testing locally land in the real
+`requests` table. To use another project, copy `.env.example` to `.env`.
 
-1. Create a project, then copy `.env.example` to `.env` and fill in its URL and publishable key.
-   Set the same two variables on your host.
-2. Create the table, the file store and their access rules:
-   `npx supabase login`, `npx supabase link`, `npx supabase db push --remote`.
-   Or turn on **Deploy to production** in the Supabase GitHub integration, with `.` as the working directory.
-3. **Email codes:** under Authentication > Emails, paste `supabase/templates/code.html` into both the
-   "Confirm signup" and "Magic link" templates. Without this, customers get a link and no code.
-   Add your own SMTP sender before launch, because the built-in one only sends a few emails an hour.
-4. **Google:** create an OAuth client in Google Cloud, then add its ID and secret under Authentication > Providers.
-5. **Phone codes:** add an SMS provider, such as Twilio, on the same page. Each message costs money.
-   To launch without it, set `signIn.phone` to `false` in `src/config.ts`.
-6. Under Authentication > URL Configuration, add your site address with `/**` on the end.
+Set in the Supabase dashboard, not in this repo:
+
+- **Email codes:** under Authentication > Emails, paste `supabase/templates/code.html` into both the
+  "Confirm signup" and "Magic link" templates. Without this, customers get a link and no code.
+  Add your own SMTP sender before launch, because the built-in one only sends a few emails an hour.
+- **Addresses:** under Authentication > URL Configuration, add `http://localhost:4321/**`, and your live site
+  address with `/**` on the end.
+- **Google:** the client ID and secret, under Authentication > Providers.
+- **Phone codes:** off for now. Add an SMS provider, then set `signIn.phone` to `true` in `src/config.ts`.
+
+Database changes go in `supabase/migrations/`. Apply them with `npx supabase db push --remote`, or turn on
+**Deploy to production** in the Supabase GitHub integration.
 
 ## Handling requests
 
