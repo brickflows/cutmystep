@@ -1,0 +1,153 @@
+---
+import { site } from '../config';
+import { quoteLink } from '../lib/quote';
+
+const contact = { whatsapp: site.whatsapp, email: site.email };
+const ready = { whatsapp: !!quoteLink('whatsapp', contact, ''), email: !!quoteLink('email', contact, '') };
+// A filled-in but unusable value is a typo, not a placeholder: stop the build.
+for (const key of ['whatsapp', 'email'] as const) {
+  if (contact[key] && !ready[key]) throw new Error(`src/config.ts: "${contact[key]}" is not a usable ${key} value`);
+}
+const open = ready.whatsapp || ready.email;
+---
+<section id="quote" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Request a quote</h2>
+      {open ? (
+        <p class="lead">Tell us about the part. Your request opens in WhatsApp or email, ready to send. Add your photo or file there, and we'll reply to set up a call.</p>
+      ) : (
+        <p class="lead">We're not taking requests just yet. You can write yours now and copy it, and our WhatsApp number and email will be added here before we launch.</p>
+      )}
+    </div>
+
+    <form id="quote-form" novalidate data-whatsapp={contact.whatsapp} data-email={contact.email}>
+      <div class="full">
+        <label for="q-description">Describe the part</label>
+        <p class="hint" id="q-description-hint">What it is, what it's for and its rough size</p>
+        <textarea id="q-description" name="description" rows="4" maxlength="1200" required aria-describedby="q-description-hint q-error"></textarea>
+        <p class="error" id="q-error" hidden>Tell us a little about the part first.</p>
+      </div>
+      <div>
+        <label for="q-job">What kind of job?</label>
+        <select id="q-job" name="job"><option>Sheet metal</option><option>Welding</option><option>Not sure yet</option></select>
+      </div>
+      <div>
+        <label for="q-send">What can you send?</label>
+        <select id="q-send" name="canSend">
+          <option value="a photo">A photo</option>
+          <option value="a CAD file">A CAD file</option>
+          <option value="a sketch">A sketch</option>
+          <option value="">Just this description</option>
+        </select>
+      </div>
+      <div>
+        <label for="q-quantity">How many?</label>
+        <input id="q-quantity" name="quantity" type="number" min="1" step="1" value="1" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="q-name">Your name</label>
+        <input id="q-name" name="name" autocomplete="name" maxlength="80" />
+      </div>
+      <div>
+        <label for="q-when">When do you need it? <span>Optional</span></label>
+        <input id="q-when" name="neededBy" maxlength="80" />
+      </div>
+      <div>
+        <label for="q-area">Your area <span>Optional</span></label>
+        <input id="q-area" name="area" placeholder="For example, Yaba" maxlength="80" />
+      </div>
+    </form>
+
+    <div class="out">
+      <h3 id="q-message-title">Your message</h3>
+      <pre id="q-message" aria-labelledby="q-message-title"></pre>
+      <div class="send">
+        {ready.whatsapp && <button class="btn btn-main" form="quote-form" value="whatsapp">Send on WhatsApp</button>}
+        {ready.email && <button class:list={['btn', ready.whatsapp ? 'btn-line' : 'btn-main']} form="quote-form" value="email">Send by email</button>}
+        <button type="button" id="q-copy" class:list={['btn', open ? 'btn-line' : 'btn-main']}>Copy message</button>
+      </div>
+      <p id="q-status" role="status"></p>
+      <noscript><p>This form needs JavaScript to put your message together.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { quoteLink, quoteMessage, type Channel, type QuoteRequest } from '../lib/quote';
+
+  const find = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
+  const form = find<HTMLFormElement>('#quote-form');
+  const description = find<HTMLTextAreaElement>('#q-description');
+  const error = find<HTMLElement>('#q-error');
+  const output = find<HTMLElement>('#q-message');
+  const status = find<HTMLElement>('#q-status');
+
+  const message = () => quoteMessage(Object.fromEntries(new FormData(form)) as unknown as QuoteRequest);
+
+  function setError(on: boolean) {
+    error.hidden = !on;
+    description.toggleAttribute('aria-invalid', on);
+    if (on) {
+      description.setAttribute('aria-invalid', 'true');
+      description.focus();
+    }
+  }
+  function valid() {
+    const ok = description.value.trim() !== '';
+    setError(!ok);
+    return ok;
+  }
+  function update() {
+    output.textContent = message();
+    status.textContent = '';
+    if (description.value.trim()) setError(false);
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const channel = (e.submitter as HTMLButtonElement | null)?.value as Channel | undefined;
+    if (!channel || !valid()) return;
+    const { whatsapp = '', email = '' } = form.dataset;
+    const link = quoteLink(channel, { whatsapp, email }, message());
+    if (!link) return;
+    if (channel === 'whatsapp') window.open(link, '_blank', 'noopener');
+    else location.href = link;
+    status.textContent = `If nothing opened, copy the message and send it to ${channel === 'whatsapp' ? `+${whatsapp}` : email}.`;
+  });
+
+  find('#q-copy').addEventListener('click', async () => {
+    if (!valid()) return;
+    try {
+      await navigator.clipboard.writeText(message());
+      status.textContent = 'Message copied.';
+    } catch {
+      getSelection()?.selectAllChildren(output);
+      status.textContent = "Your browser blocked copying. The message is selected, so you can copy it yourself.";
+    }
+  });
+  update();
+</script>
+
+<style>
+  .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(32px, 5vw, 72px); align-items: start; }
+  .head { grid-column: 1 / -1; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; align-items: end; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-weight: 650; margin-bottom: 6px; }
+  label span, .hint { font-weight: 400; font-size: 15px; color: var(--mute); }
+  .hint { margin: -4px 0 8px; }
+  input, select, textarea { width: 100%; min-height: 50px; padding: 11px 13px; border: 1.5px solid #7c88a1; border-radius: 6px; background: #fff; color: var(--ink); font: inherit; }
+  textarea { display: block; resize: vertical; }
+  :is(input, select, textarea):focus-visible { outline-color: var(--blue); outline-offset: 0; }
+  [aria-invalid] { border-color: var(--error); }
+  .error { color: var(--error); font-weight: 600; font-size: 16px; margin-top: 6px; }
+  .out { background: var(--blue-pale); padding: clamp(20px, 2.6vw, 32px); border-radius: 6px; position: sticky; top: 92px; }
+  pre { margin: 14px 0 0; padding: 16px 18px; border-radius: 6px; background: #fff; font: inherit; font-size: 16px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 340px; overflow-y: auto; }
+  .send { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .out p { font-size: 16px; }
+  #q-status:not(:empty) { margin-top: 14px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } .out { position: static; } }
+  @media (max-width: 480px) { form { grid-template-columns: minmax(0, 1fr); } }
+</style>

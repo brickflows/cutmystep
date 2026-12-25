@@ -1,0 +1,68 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  color-scheme: light;
+  --blue: #1946d1;
+  --blue-deep: #0f2f96;
+  --blue-pale: #dfe7ff;
+  --orange: #ff6b1a;
+  --ink: #0e1525;
+  --mute: #48536a;
+  --line: #ccd4e4;
+  --white: #fff;
+  --error: #b42318;
+  --gutter: max(5vw, 20px);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 17px/1.55 'Archivo Variable', system-ui, sans-serif;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1, h2 { font-stretch: 112%; font-weight: 750; line-height: 1.06; letter-spacing: -0.02em; }
+h1 { font-size: clamp(36px, 4.6vw, 64px); }
+h2 { font-size: clamp(29px, 3.3vw, 44px); max-width: 20ch; }
+h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
+p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+a { color: inherit; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+svg { display: block; width: 100%; height: auto; }
+
+.band { padding: clamp(64px, 8vw, 112px) var(--gutter); }
+.wrap { max-width: 1240px; margin-inline: auto; }
+.lead { font-size: 19px; color: var(--mute); margin-top: 16px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 50px; padding: 10px 22px;
+  border: 2px solid transparent; border-radius: 6px;
+  font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+  transition: background-color 0.15s;
+}
+.btn-main { background: var(--orange); color: var(--ink); }
+.btn-main:hover { background: #ff8440; }
+.btn-line { border-color: currentColor; background: none; color: inherit; }
+.btn-line:hover { background: rgb(127 150 230 / 0.2); }
+
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+:is(header, footer, .hero, .sheet, .why) :focus-visible { outline-color: #fff; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Drawings (markup comes from src/lib) */
+.edge, .face, .tube { stroke-linejoin: round; stroke-width: 0.8; }
+.steel .edge, .steel .face { stroke: #6d788c; }
+.tube { stroke: #56617a; stroke-width: 0.6; }
+.shadow { fill: var(--blue-deep); }
+.bend { stroke: var(--orange); stroke-width: 2.4; stroke-dasharray: 8 5; fill: none; }
+.weld { stroke: var(--orange); stroke-width: 4.5; stroke-linecap: round; }
+.wire .edge, .wire .face { fill: var(--white); stroke: var(--blue); stroke-width: 1.8; }
+.sketch .face { fill: var(--white); stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}

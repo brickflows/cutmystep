@@ -1,0 +1,32 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../config';
+import { nav } from '../lib/nav';
+---
+<footer>
+  <div class="wrap">
+    <div>
+      <Logo />
+      <p>Custom metal parts, designed and made in Lagos.</p>
+    </div>
+    <nav aria-label="Footer">
+      {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href="/#quote">Get a quote</a>
+    </nav>
+    <div class="contact">
+      {site.whatsapp && <a href={`https://wa.me/${site.whatsapp}`}>WhatsApp +{site.whatsapp}</a>}
+      {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+      {!site.whatsapp && !site.email && <p>Contact details coming soon</p>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { background: var(--blue); color: #fff; padding: 56px var(--gutter); font-size: 16px; }
+  .wrap { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 40px; }
+  nav, .contact { display: grid; align-content: start; }
+  nav a, .contact a { padding: 7px 0; text-decoration: none; }
+  nav a:hover, .contact a:hover { text-decoration: underline; }
+  .contact p { padding: 7px 0; }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; gap: 24px; } }
+</style>

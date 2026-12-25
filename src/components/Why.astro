@@ -1,0 +1,27 @@
+---
+const reasons = [
+  ['It fits', 'We work out the sizes from your photo, sketch or CAD file, and you see the preview before anything is cut.'],
+  ['The shop gets a proper drawing', 'The fabricator follows measurements, not a description over the phone.'],
+  ['You can order it again', 'The model and drawing are done, so the next one is made to the same sizes.'],
+  ["You don't have to find the shop", 'We choose the fabricator for the job and check the part when it is done.'],
+  ['The price is in naira', 'You agree it before you pay, with no import priced in dollars to wait for.'],
+];
+---
+<section class="band why">
+  <div class="wrap">
+    <div>
+      <h2>Why not just go to the welder next door?</h2>
+      <p>For a simple gate, you probably should. We're here for the jobs that need more than a good welder.</p>
+    </div>
+    <ul>{reasons.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
+  </div>
+</section>
+
+<style>
+  .why { background: var(--ink); color: #fff; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 6vw, 88px); align-items: start; }
+  .wrap > div p { font-size: 19px; margin-top: 20px; color: #c6cfe2; }
+  ul { display: grid; gap: 26px; }
+  li p { margin-top: 4px; color: #c6cfe2; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>

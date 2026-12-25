@@ -1,0 +1,48 @@
+---
+import { trayMarkup } from '../lib/tray';
+import { standMarkup } from '../lib/frame';
+---
+<section id="make" aria-labelledby="make-title">
+  <div class="band intro">
+    <div class="wrap">
+      <h2 id="make-title">What we make right now</h2>
+      <p class="lead">We're starting with sheet metal and welding. More processes will come as the network grows.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <article class="sheet">
+      <svg class="steel" viewBox="-232 -92 532 330" aria-hidden="true"><g set:html={trayMarkup(0)} /></svg>
+      <div>
+        <h3>Sheet metal</h3>
+        <p>Flat and bent parts cut from sheet, made from your file or our preview model.</p>
+        <p class="list">Brackets, mounting plates, trays, guards, small enclosures and battery trays.</p>
+      </div>
+    </article>
+    <article class="weld-side">
+      <svg viewBox="-172 -178 398 330" aria-hidden="true"><g set:html={standMarkup()} /></svg>
+      <div>
+        <h3>Welding</h3>
+        <p>Welded frames and fabrications, built to a drawing the shop can follow.</p>
+        <p class="list">Frames, stands, racks, generator cages, mounts, exhaust hangers and chassis parts for projects.</p>
+      </div>
+    </article>
+  </div>
+  <p class="unsure">Not sure if we can make it? <a href="#quote">Send it anyway</a> and we'll tell you.</p>
+</section>
+
+<style>
+  .intro { padding-block: 0 clamp(32px, 4vw, 48px); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  article { padding: clamp(32px, 5vw, 72px) var(--gutter); display: grid; gap: 28px; align-content: space-between; }
+  article svg { max-width: 460px; max-height: 340px; margin-inline: auto; }
+  article > div { max-width: 480px; }
+  .sheet { background: var(--blue); color: #fff; }
+  .sheet > div { margin-left: auto; width: 100%; }
+  .weld-side { background: var(--blue-pale); }
+  h3 { font-size: 28px; font-stretch: 112%; }
+  article p { margin-top: 10px; }
+  .list { font-weight: 600; }
+  .unsure { max-width: none; text-align: center; padding: 28px var(--gutter); }
+  .unsure a { font-weight: 650; color: var(--blue); }
+  @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } .sheet > div { margin-left: 0; } }
+</style>
