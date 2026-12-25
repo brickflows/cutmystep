@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Account from '../app/Account';
+---
+<Base title="Your parts | CutMySTEP" noindex>
+  <div class="account"><Account client:only="preact"><p slot="fallback">Loading…</p></Account></div>
+</Base>
+
+<style is:global>
+  .account { padding-top: 40px; }
+  .account h1 { font-size: 30px; }
+  .account .sign-in { max-width: 380px; }
+  .account .sign-in > p { margin: 8px 0 20px; }
+  .account .sign-in .btn { width: 100%; }
+  .account .title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .parts { border-bottom: 1px solid var(--line); background: #fff; }
+  .parts li { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .parts li > div { display: grid; }
+  .parts strong { font-weight: 550; overflow-wrap: anywhere; }
+  .parts span { font-size: 14px; color: var(--soft); }
+  .parts .state { text-align: right; flex: none; align-content: start; }
+  .parts .act { color: var(--error); }
+  .account .who { margin-top: 24px; font-size: 14px; }
+</style>

@@ -1,19 +1,81 @@
 ---
+import '../styles/upload.css';
 import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Steps from '../components/Steps.astro';
-import Make from '../components/Make.astro';
-import Who from '../components/Who.astro';
-import Why from '../components/Why.astro';
-import Quote from '../components/Quote.astro';
-import Faq from '../components/Faq.astro';
+import Uploader from '../app/Uploader';
+import drawing from '../assets/bracket.svg?raw';
+
+const spotted = ['2 holes are too close to a bend', '1 hole is too small to cut', '1 hole is 6.4 mm, not 6 mm'];
+const steps = [
+  ['Upload', 'We scan your file and mark what looks wrong.'],
+  ['Decide', "Tell us what's a mistake and what's on purpose. We can fix it for you."],
+  ['Agree the price', 'On a call, in naira. You pay after that.'],
+  ['Get your part', 'A Lagos fabricator makes it. We check it before you get it.'],
+];
+const makes = [
+  ['Sheet metal', 'Brackets, plates, trays, guards, enclosures'],
+  ['Welding', 'Frames, stands, racks, cages, mounts'],
+];
+const questions = [
+  ['No CAD file?', 'Upload a photo or sketch with sizes on it. We make a preview model for you to approve.'],
+  ['Just one part?', 'Yes. One, or a batch.'],
+  ['Who makes it?', "Independent fabricators in Lagos. We don't own machines. We handle the design, the drawing and the checks."],
+];
 ---
 <Base>
-  <Hero />
-  <Steps />
-  <Make />
-  <Who />
-  <Why />
-  <Quote />
-  <Faq />
+  <section class="hero">
+    <h1>Custom metal parts, made in Lagos</h1>
+    <p>Upload your file. We spot what's wrong before any metal is cut.</p>
+    <Uploader client:load />
+  </section>
+
+  <section class="example" aria-label="Example scan">
+    <div class="drawing" role="img" aria-label="A bent metal bracket with four numbered marks on it" set:html={drawing} />
+    <div>
+      <ol>{spotted.map((s, i) => <li><span class="mark" aria-hidden="true">{i + 1}</span>{s}</li>)}</ol>
+      <button class="link" data-upload="sample">Scan this sample part</button>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <dl>{steps.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+  </section>
+
+  <section id="make">
+    <h2>What we make</h2>
+    <dl>{makes.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <dl>{questions.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+  </section>
+
+  <section class="end">
+    <h2>Got a part to make?</h2>
+    <button class="btn" data-upload="file">Upload your STEP</button>
+  </section>
 </Base>
+
+<style>
+  .hero { padding-top: clamp(28px, 6vw, 56px); }
+  .hero p { font-size: 18px; margin: 12px 0 28px; }
+  section { padding-top: 64px; }
+  .example { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; padding-top: 40px; }
+  .example ol { display: grid; gap: 12px; margin-bottom: 10px; }
+  .example li { display: flex; gap: 10px; font-size: 15px; line-height: 1.35; padding-top: 0; align-items: center; }
+  .drawing :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  .drawing :global(path) { fill: none; stroke: var(--green-dark); stroke-width: 0.9; stroke-linecap: round; }
+  .drawing :global(.soft) { stroke: #8fc3a6; stroke-width: 0.5; }
+  .drawing :global(.stem) { stroke: var(--orange); stroke-width: 1.4; }
+  .drawing :global(circle) { fill: var(--orange); }
+  .drawing :global(text) { fill: var(--ink); font-size: 8.5px; font-weight: 650; text-anchor: middle; }
+  dl { margin-top: 14px; border-bottom: 1px solid var(--line); background: #fff; }
+  dl div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 550; }
+  dd { color: var(--soft); }
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin: 64px 0 32px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+  @media (max-width: 560px) {
+    .example, dl div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
