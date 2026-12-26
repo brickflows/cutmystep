@@ -10,9 +10,9 @@ const db = new PGlite();
 
 beforeAll(async () => {
   await db.exec(`
-    create role anon; create role authenticated;
+    create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create schema storage;
-    grant usage on schema auth, storage, public to anon, authenticated;
+    grant usage on schema auth, storage, public to anon, authenticated, service_role;
     create table auth.users (id uuid primary key);
     insert into auth.users values ('${ADA}'), ('${BEN}');
     create function auth.uid() returns uuid language sql stable as
@@ -59,4 +59,29 @@ it("keeps files in the customer's own folder", async () => {
   await as(ADA, `insert into storage.objects values ('parts', '${ADA}/${ONE}/a.step')`);
   expect(await as(BEN, 'select name from storage.objects')).toEqual([]);
   await expect(as(BEN, `insert into storage.objects values ('parts', '${ADA}/x/a.step')`)).rejects.toThrow(/row-level security/);
+});
+
+it('only marks a request paid for the full, current price, and only once', async () => {
+  const pay = async (reference: string, kobo: number, currency = 'NGN') =>
+    (await db.query<{ ok: boolean }>('select record_payment($1, $2, $3) ok', [reference, kobo, currency])).rows[0]!.ok;
+  const status = async () => (await db.query<{ status: string }>('select status from requests where id = $1', [ONE])).rows[0]!.status;
+  const price = (amount: number) => db.query("update requests set status = 'priced', amount_ngn = $1 where id = $2", [amount, ONE]);
+
+  await price(5000);
+  await db.query("insert into payments (reference, request_id, amount_ngn) values ('fix', $1, 5000)", [ONE]);
+  expect(await pay('unknown', 500000)).toBe(false);
+  expect(await pay('fix', 499999)).toBe(false);
+  expect(await pay('fix', 500000, 'USD')).toBe(false);
+  expect(await status()).toBe('priced');
+  expect(await pay('fix', 500000)).toBe(true);
+  expect(await status()).toBe('paid');
+
+  // The part itself is priced next, at the same amount. The old payment must not settle it.
+  await price(5000);
+  expect(await pay('fix', 500000)).toBe(true);
+  expect(await status()).toBe('priced');
+});
+it('keeps payments away from customers', async () => {
+  await expect(as(ADA, 'select * from payments')).rejects.toThrow(/permission denied/);
+  await expect(as(ADA, "select record_payment('fix', 500000, 'NGN')")).rejects.toThrow(/permission denied/);
 });

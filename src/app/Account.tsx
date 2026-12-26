@@ -28,6 +28,8 @@ export default function Account() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [paying, setPaying] = useState('');
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (!supabase) return setUser(null);
@@ -48,8 +50,40 @@ export default function Account() {
   };
   useEffect(() => {
     setRows(null);
-    if (user) void load();
+    if (!user) return;
+    void (async () => {
+      // Paystack sends customers back here with the payment's reference in the address.
+      const reference = new URLSearchParams(location.search).get('reference');
+      if (reference) {
+        setNotice('Checking your payment…');
+        const { data } = await supabase!.functions.invoke<{ paid: boolean }>('paystack', { body: { reference } });
+        history.replaceState(null, '', location.pathname);
+        setNotice(
+          data?.paid
+            ? 'Payment received. Thank you.'
+            : "We haven't received a payment yet. If you were charged, this page will update once Paystack confirms it.",
+        );
+      }
+      await load();
+    })();
   }, [user?.id]);
+
+  async function pay(request: string) {
+    setPaying(request);
+    setNotice('');
+    const { data, response } = await supabase!.functions.invoke<{ url: string }>('paystack', { body: { request } });
+    if (data?.url) return location.assign(data.url);
+    setPaying('');
+    if (response?.status === 409) {
+      setNotice('That price has changed. Here is the latest.');
+      return load();
+    }
+    setNotice(
+      response?.status === 503
+        ? "Online payment isn't open yet. We'll contact you about paying."
+        : "We couldn't open the payment page. Try again.",
+    );
+  }
 
   if (user === undefined) return <p role="status">Loading…</p>;
   if (!user) {
@@ -68,6 +102,7 @@ export default function Account() {
         <h1>Your parts</h1>
         <a class="btn" href="/">Upload a part</a>
       </div>
+      {notice && <p class="notice" role="status">{notice}</p>}
       {failed && <p class="error" role="alert">Your parts didn't load. <button class="link" onClick={load}>Try again</button></p>}
       {!failed && !rows && <p role="status">Loading…</p>}
       {rows?.length === 0 && <p>Nothing here yet.</p>}
@@ -81,7 +116,12 @@ export default function Account() {
               </div>
               <div class="state">
                 <strong class={r.status === 'priced' ? 'act' : ''}>{STATUS[r.status]}</strong>
-                {r.amount_ngn && <span>{naira.format(r.amount_ngn)}</span>}
+                {r.amount_ngn && r.status !== 'priced' && <span>{naira.format(r.amount_ngn)}</span>}
+                {r.amount_ngn && r.status === 'priced' && (
+                  <button class="btn" disabled={!!paying} onClick={() => pay(r.id)}>
+                    {paying === r.id ? 'Opening…' : `Pay ${naira.format(r.amount_ngn)}`}
+                  </button>
+                )}
               </div>
             </li>
           ))}

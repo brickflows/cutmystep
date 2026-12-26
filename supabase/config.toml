@@ -29,3 +29,7 @@ content_path = "./supabase/templates/code.html"
 enabled = true
 client_id = "env(GOOGLE_CLIENT_ID)"
 secret = "env(GOOGLE_CLIENT_SECRET)"
+
+# Paystack calls this without a Supabase login, so the function does its own checks.
+[functions.paystack]
+verify_jwt = false

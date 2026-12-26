@@ -39,7 +39,21 @@ Database changes go in `supabase/migrations/`. Apply them with `npx supabase db 
 
 New requests appear in the `requests` table in the Supabase dashboard, and files in the `parts` bucket. To send
 a price, set `amount_ngn` and change `status` to `priced`. The customer sees it under "Your parts". Customers can't
-change either value. There is no online payment yet, and no alert when a request arrives.
+change either value. There is no alert
+when a request arrives.
+
+## Payments
+
+Customers pay the `amount_ngn` of a `priced` request through Paystack. `supabase/functions/paystack` opens the checkout
+and marks the request `paid` once Paystack confirms the full amount. Each attempt is a row in `payments`, and the ones
+with a `paid_at` went through.
+
+To charge for a fix first and the part later, price the request again after the first payment.
+
+- **Key:** add `PAYSTACK_SECRET_KEY` under Edge Functions > Secrets in Supabase. Never put it in this repo.
+- **Webhook:** in Paystack, under Settings > API Keys & Webhooks, set the webhook URL to
+  `https://gtwpifqneaullopgngkt.supabase.co/functions/v1/paystack`.
+- **Going live:** replace the test key with the live one, and set the webhook in live mode too.
 
 ## How the scanner works
 
