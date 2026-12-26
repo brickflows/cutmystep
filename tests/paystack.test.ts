@@ -2,7 +2,8 @@ import { createHmac } from 'node:crypto';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { handle, type Services } from '../supabase/functions/paystack/handler';
 
-const secret = 'sk_test_example';
+const secret = 'rk_test_example';
+const webhookSecret = 'whsec_example';
 let services: Services;
 let paystack: ReturnType<typeof vi.fn>;
 
@@ -10,6 +11,7 @@ beforeEach(() => {
   paystack = vi.fn(async () => Response.json({ data: { authorization_url: 'https://checkout.paystack.com/abc' } }));
   services = {
     secret,
+    webhookSecret,
     fetch: paystack as unknown as typeof fetch,
     customer: async (t) => (t === 'ada' ? { email: 'ada@example.com' } : null),
     request: async (_, id) => ({ priced: { status: 'priced', amount_ngn: 45000 }, new: { status: 'new', amount_ngn: null } })[id] ?? null,
@@ -56,13 +58,28 @@ it('confirms a payment only when Paystack says it went through', async () => {
   expect(services.recordPayment).toHaveBeenCalledTimes(1);
 });
 
-it('accepts events signed by Paystack and rejects forged ones', async () => {
+it('accepts events signed by Paystack and rejects forged or old ones', async () => {
   const event = JSON.stringify({ event: 'charge.success', data: { reference: 'r1', amount: 4500000, currency: 'NGN' } });
-  const sign = (key: string) => createHmac('sha512', key).update(event).digest('hex');
-  for (const bad of [sign('wrong'), 'zz', '']) {
-    expect((await call(event, { 'x-paystack-signature': bad })).status).toBe(401);
+  const now = Math.floor(Date.now() / 1000);
+  const sign = (key: string, time = now) => `whk_1:${createHmac('sha512', key).update(`${time}.${event}`).digest('hex')}`;
+  const send = (header: string) => call(event, { 'paystack-signature': header });
+
+  for (const bad of [
+    `t=${now},v1=${sign('wrong')}`,
+    `t=${now - 600},v1=${sign(webhookSecret, now - 600)}`, // too old
+    `t=${now},v1=${sign(webhookSecret, now - 60)}`, // time changed after signing
+    `t=${now},t=${now},v1=${sign(webhookSecret)}`,
+    `v1=${sign(webhookSecret)}`,
+    `t=${now}`,
+    '',
+  ]) {
+    expect((await send(bad)).status, bad).toBe(401);
   }
   expect(services.recordPayment).not.toHaveBeenCalled();
-  expect((await call(event, { 'x-paystack-signature': sign(secret) })).status).toBe(200);
+
+  expect((await send(`t=${now},v1=${sign('older-secret')},v1=${sign(webhookSecret)}`)).status).toBe(200);
   expect(services.recordPayment).toHaveBeenCalledExactlyOnceWith('r1', 4500000, 'NGN');
+
+  services.webhookSecret = '';
+  expect((await send(`t=${now},v1=${sign(webhookSecret)}`)).status).toBe(503);
 });

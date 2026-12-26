@@ -50,10 +50,13 @@ with a `paid_at` went through.
 
 To charge for a fix first and the part later, price the request again after the first payment.
 
-- **Key:** add `PAYSTACK_SECRET_KEY` under Edge Functions > Secrets in Supabase. Never put it in this repo.
-- **Webhook:** in Paystack, under Settings > API Keys & Webhooks, set the webhook URL to
-  `https://gtwpifqneaullopgngkt.supabase.co/functions/v1/paystack`.
-- **Going live:** replace the test key with the live one, and set the webhook in live mode too.
+Both secrets go under Edge Functions > Secrets in Supabase. Never put them in this repo.
+
+- **`PAYSTACK_SECRET_KEY`:** a Paystack restricted key (`rk_...`) that can read and write transactions, and nothing else.
+- **`PAYSTACK_WEBHOOK_SECRET`:** the webhook signing secret (`whsec_...`) from the same Paystack page. Restricted keys
+  can't check webhooks, so without this a payment is only confirmed when the customer returns to the site.
+- **Webhook:** on that page, set the webhook URL to `https://gtwpifqneaullopgngkt.supabase.co/functions/v1/paystack`.
+- **Test and live:** Paystack keeps these separate. Use the key, signing secret and webhook URL from the same mode.
 
 ## How the scanner works
 

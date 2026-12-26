@@ -13,6 +13,7 @@ Deno.serve(async (req) => {
   try {
     return await handle(req, {
       secret: Deno.env.get('PAYSTACK_SECRET_KEY') ?? '',
+      webhookSecret: Deno.env.get('PAYSTACK_WEBHOOK_SECRET') ?? '',
       fetch,
       async customer(token) {
         const { data } = await admin.auth.getUser(token);
