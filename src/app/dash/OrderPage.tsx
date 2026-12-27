@@ -105,7 +105,8 @@ export function OrderPage() {
   const at = (s: Status) => [...events].reverse().find((e) => e.status === s)?.at;
   const findings = order.report.findings ?? [];
   const spec = order.report.spec;
-  // The industry page it came from: uploads keep it in the report, photos and drawings in the brief.
+  // The industry or service page it came from ("Automotive", "Laser cutting page"): uploads keep it in the report,
+  // photos and drawings in the brief.
   const industry = order.report.industry || order.brief.industry;
   const mine = order.user_id === me.id;
   // The model to turn around in 3D: the one the customer sent, or one we sent back.
@@ -191,7 +192,7 @@ export function OrderPage() {
             <header class="card-head"><Icon name="file" /><h2>Details</h2></header>
             <dl class="kv">
               <dt>Type</dt><dd>{KIND[order.kind]}</dd>
-              {industry && <><dt>Industry</dt><dd>{industry}</dd></>}
+              {industry && <><dt>Came from</dt><dd>{industry}</dd></>}
               {(order.kind === 'make' || order.kind === 'talk') && <><dt>Quantity</dt><dd>{order.quantity}</dd></>}
               {spec && (
                 <>

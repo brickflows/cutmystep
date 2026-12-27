@@ -1,0 +1,12 @@
+---
+/**
+ * How to reach us, mid-sentence: "To ask, email us at …". Uses the first contact detail set in src/config.ts, and
+ * the dashboard until there is one.
+ */
+import { site } from '../config';
+---
+{site.email
+  ? <Fragment>email us at <a href={`mailto:${site.email}`}>{site.email}</a></Fragment>
+  : site.whatsapp
+    ? <Fragment>message us on <a href={`https://wa.me/${site.whatsapp}`}>WhatsApp</a></Fragment>
+    : <Fragment>send us a message from <a href="/app">your dashboard</a></Fragment>}

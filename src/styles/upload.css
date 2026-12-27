@@ -218,3 +218,33 @@ legend.cfg-label + * { clear: both; }
   .cfg-foot .error { position: absolute; left: 16px; right: 16px; bottom: 74px; padding: 8px 12px; border-radius: 10px; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
 }
 @media (prefers-reduced-motion: reduce) { .stages .now::before { animation: none; } html { scroll-behavior: auto; } }
+
+/* The start panel on industry and service pages: the scanner, or the short form. Drawn by IndustryStart.tsx. */
+.start-panel { scroll-margin-top: 24px; }
+.start-panel .start-card {
+  display: grid; gap: 10px; padding: clamp(22px, 3vw, 30px); border: 1px solid var(--line); border-radius: 26px;
+  background: linear-gradient(160deg, #fff 35%, #f2f7fb); box-shadow: 0 30px 60px -32px rgb(16 38 27 / 0.28);
+}
+.start-panel .start-card h2 { font-size: 26px; letter-spacing: -0.03em; }
+.start-panel .start-card > p { font-size: 15px; }
+.start-panel .drop { display: grid; justify-items: stretch; gap: 8px; margin-top: 8px; padding: 0; border: 0; background: none; text-align: center; }
+.start-panel .drop.over { outline: 2px dashed var(--blue); outline-offset: 8px; }
+.start-panel .drop .btn { width: 100%; min-height: 58px; font-size: 18px; }
+.start-panel .drop p { font-size: 14px; }
+.start-panel .switch { justify-self: center; margin-top: 4px; }
+.start-panel .attach {
+  display: grid; gap: 2px; padding: 16px; border: 1.5px dashed #86a6bd; border-radius: 14px; background: #fff;
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+}
+.start-panel .attach:hover { border-color: var(--blue); background: var(--sky); }
+.start-panel .attach span { font-size: 13.5px; color: var(--soft) !important; font-weight: 400 !important; }
+.start-panel .pair { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12px; }
+.start-panel .pair .stack { gap: 10px; }
+.start-panel select {
+  width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #86a6bd; border-radius: 10px; background: #fff; color: var(--ink); font: inherit;
+}
+.start-panel .btn.big { width: 100%; margin-top: 10px; }
+.start-panel .done { justify-items: start; }
+.start-panel .tick { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); position: relative; }
+.start-panel .tick::after { content: ''; position: absolute; left: 14px; top: 13px; width: 16px; height: 9px; border: solid #fff; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+@media (max-width: 680px) { .start-panel .pair { grid-template-columns: minmax(0, 1fr); } }

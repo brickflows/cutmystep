@@ -1,0 +1,53 @@
+---
+/** The terms, privacy and refund pages: one narrow column for reading, with links between the three. */
+import Base from './Base.astro';
+import { site } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+  /** When the words last changed, like "27 December 2026". */
+  updated: string;
+}
+const { title, description, updated } = Astro.props;
+const pages = [['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/refunds', 'Refunds']];
+const here = Astro.url.pathname.replace(/\/$/, '');
+---
+<Base title={`${title} | ${site.name}`} description={description}>
+  <article class="legal">
+    <nav class="tabs" aria-label="Policies">
+      {pages.map(([href, name]) => <a href={href} aria-current={here === href ? 'page' : undefined}>{name}</a>)}
+    </nav>
+    <h1>{title}</h1>
+    <p class="updated">Last updated {updated}</p>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .legal { padding: clamp(20px, 4vw, 40px) 0 24px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 28px; }
+  .tabs a { padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--soft); font-size: 14.5px; text-decoration: none; }
+  .tabs a:hover { border-color: #a9cde3; color: var(--blue); }
+  .tabs a[aria-current='page'] { background: var(--sky); border-color: var(--sky); color: var(--blue-dark); font-weight: 600; }
+  h1 { font-size: clamp(34px, 6vw, 48px); font-weight: 700; letter-spacing: -0.045em; }
+  .updated { margin: 10px 0 32px; font-size: 14.5px; }
+
+  /* The page's own words come in through the slot, so these reach them with :global. */
+  .legal :global(h2) { margin: 40px 0 12px; font-size: 23px; letter-spacing: -0.03em; }
+  .legal :global(h3) { margin: 24px 0 8px; font: 650 18px/1.25 var(--display); letter-spacing: -0.02em; }
+  .legal :global(p), .legal :global(li) { font-size: 16.5px; line-height: 1.65; color: var(--soft); }
+  .legal :global(p + p) { margin-top: 12px; }
+  .legal :global(ul) { display: grid; gap: 8px; margin: 12px 0; }
+  .legal :global(li) { position: relative; padding-left: 19px; }
+  .legal :global(li::before) { content: ''; position: absolute; left: 0; top: 11px; width: 7px; height: 7px; border-radius: 2px; background: var(--blue); }
+  .legal :global(strong) { color: var(--ink); font-weight: 600; }
+  .legal :global(p a), .legal :global(li a) { color: var(--ink); text-decoration-color: var(--blue); text-underline-offset: 3px; }
+  .legal :global(p a:hover), .legal :global(li a:hover) { color: var(--blue); }
+
+  /* "The short version" box at the top of each page. */
+  .legal :global(.short) { padding: 22px 24px; border-radius: 20px; background: var(--sky); }
+  .legal :global(.short h2) { margin: 0 0 10px; font-size: 19px; }
+  .legal :global(.short ul) { margin-bottom: 0; }
+  .legal :global(.short li) { color: var(--ink); }
+</style>

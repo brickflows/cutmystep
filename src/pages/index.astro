@@ -5,6 +5,7 @@ import Uploader from '../app/Uploader';
 import Morph from '../components/Morph.astro';
 import { site } from '../config';
 import { INDUSTRIES } from '../data/industries';
+import { inSentence } from '../lib/catalogue';
 
 const book = site.bookingUrl;
 // Processes we take on through a call rather than an upload: they need a conversation about tooling, volumes and materials.
@@ -23,6 +24,7 @@ const who = ['Mechanical engineers', 'Architects', 'Product designers', 'Final-y
 const services = [
   {
     id: 'laser',
+    slug: 'laser-cutting',
     name: 'Laser cutting',
     text: 'Flat parts cut straight from your DXF or STEP. Plates, gaskets, signs, panels, brackets before bending.',
     tags: ['DXF', 'STEP', 'Flat plate'],
@@ -30,6 +32,7 @@ const services = [
   },
   {
     id: 'bend',
+    slug: 'sheet-metal-bending',
     name: 'Sheet metal bending',
     text: 'Cut, then bent on a press brake. Enclosures, trays, guards, chassis and L- or U-brackets.',
     tags: ['Bends', 'Flanges', 'Enclosures'],
@@ -37,6 +40,7 @@ const services = [
   },
   {
     id: 'weld',
+    slug: 'welding-fabrication',
     name: 'Welding & frames',
     text: 'Parts joined into something that holds weight. Frames, stands, racks, cages, mounts and gussets.',
     tags: ['Frames', 'Stands', 'Assemblies'],
@@ -44,6 +48,7 @@ const services = [
   },
   {
     id: 'print',
+    slug: '3d-printing',
     name: '3D printing',
     text: 'Fit-checks, jigs, housings and prototypes, printed from your STL or STEP before you commit to metal.',
     tags: ['STL', '3MF', 'Prototypes'],
@@ -128,7 +133,7 @@ const questions = [
         <span class="go">Start a CAD brief <span aria-hidden="true">→</span></span>
       </a>
       {services.map((s, i) => (
-        <article class="card">
+        <a class="card" href={`/services/${s.slug}`}>
           <div class="card-top">
             <svg viewBox="0 0 48 48" aria-hidden="true" set:html={s.icon} />
             <span class="num">0{i + 1}</span>
@@ -136,7 +141,8 @@ const questions = [
           <h3>{s.name}</h3>
           <p>{s.text}</p>
           <ul class="tags">{s.tags.map((t) => <li>{t}</li>)}</ul>
-        </article>
+          <span class="go">See {inSentence(s.name.replace(' & ', ' and '))} <span aria-hidden="true">→</span></span>
+        </a>
       ))}
       <article class="card talk" id="book">
         <div class="talk-text">
@@ -344,6 +350,10 @@ const questions = [
   .card.feature:hover { border-color: var(--ink); box-shadow: 0 24px 40px -20px rgb(16 38 27 / 0.6); }
   .go { display: inline-flex; gap: 8px; margin-top: 6px; font-weight: 600; color: #7dd3fc; }
   .card.feature:hover .go span { transform: translateX(4px); }
+  /* The four service cards open their own pages. */
+  a.card { color: inherit; text-decoration: none; }
+  a.card:not(.feature) .go { color: var(--blue); }
+  a.card:hover .go span { transform: translateX(4px); }
   .go span { transition: transform 0.2s; }
 
   .card.talk { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: center; padding: clamp(24px, 3vw, 36px); background: var(--peach); border-color: #f6d3b6; }

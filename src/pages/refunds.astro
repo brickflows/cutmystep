@@ -1,0 +1,77 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Reach from '../components/Reach.astro';
+
+// TODO(Mike): the 7 days to report a problem, refunding before work starts, collecting parts we need back and
+// part refunds on CAD design are my suggestions. Change them to what you decide.
+---
+<Legal
+  title="Cancellations and refunds"
+  updated="27 December 2026"
+  description="When you can cancel a CutMySTEP order, when you get your money back, and what we do if a part is wrong or arrives damaged."
+>
+  <div class="short">
+    <h2>The short version</h2>
+    <ul>
+      <li>Before you pay, cancel anything, free.</li>
+      <li>After you pay, cancel before we start and you get all your money back.</li>
+      <li>If we get your part wrong or it arrives damaged, tell us within 7 days and we remake it or refund you.</li>
+      <li>Custom parts are made for you alone, so we can't refund a change of mind once making has started.</li>
+    </ul>
+  </div>
+
+  <h2>Before you pay</h2>
+  <p>You can cancel any request until you pay: open it in your dashboard and choose "Cancel this request". Nothing is owed.</p>
+
+  <h2>Parts</h2>
+  <h3>Cancelling after you pay</h3>
+  <p>
+    Until we start making it, cancel and we refund you in full: message us from the order page. Once making has
+    started, the part is made for you alone and we can't sell it to anyone else, so we can't refund a change of mind.
+  </p>
+
+  <h3>If something is wrong</h3>
+  <p>Tell us within 7 days of delivery, with photos, if your part:</p>
+  <ul>
+    <li>doesn't match the file or drawing you sent, or the sizes you gave us</li>
+    <li>is in the wrong material or thickness, or the wrong quantity</li>
+    <li>is missing an extra you paid for, like powder coating or tapped holes</li>
+    <li>arrived damaged</li>
+  </ul>
+  <p>
+    We remake it at no cost, or refund you if you'd rather. If we need the part back to check it, we arrange and pay
+    for collecting it.
+  </p>
+
+  <h3>What isn't covered</h3>
+  <ul>
+    <li>Problems that come from the file, drawing or sizes you sent, including ones the scan pointed out that you chose to keep</li>
+    <li>The small differences every made part has from its file, unless you told us the sizes that matter</li>
+    <li>Wear, damage or changes after delivery</li>
+    <li>Changing your mind once making has started</li>
+  </ul>
+
+  <h2>Fixing a model</h2>
+  <ul>
+    <li>Cancel before an engineer starts, and we refund you in full.</li>
+    <li>If we can't fix your model, we refund you in full.</li>
+    <li>If the fixed file still has a problem we said we'd fix, we fix it again, free.</li>
+  </ul>
+
+  <h2>CAD design</h2>
+  <ul>
+    <li>You pay after we agree the price and what you'll get.</li>
+    <li>Cancel before we start, and we refund you in full.</li>
+    <li>Cancel after we've started, and we refund the part of the work not yet done.</li>
+    <li>If we can't deliver what we agreed, we refund you in full.</li>
+  </ul>
+
+  <h2>How refunds are paid</h2>
+  <p>
+    Refunds go back to the card or bank account you paid with, through Paystack. We start the refund as soon as we've
+    agreed it with you. How long it takes to show depends on your bank.
+  </p>
+
+  <h2>Ask for a refund</h2>
+  <p>Message us from the order page in your dashboard, or <Reach />. Tell us which order it is, and send photos if something is wrong.</p>
+</Legal>

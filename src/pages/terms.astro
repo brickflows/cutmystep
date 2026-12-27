@@ -1,0 +1,120 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Reach from '../components/Reach.astro';
+import { site } from '../config';
+
+// TODO(Mike): read every line. These follow how the site works today; change anything that isn't how you work.
+const runBy = site.legalName ? ` ${site.name} is run by ${site.legalName}.` : '';
+---
+<Legal
+  title="Terms of service"
+  updated="27 December 2026"
+  description="The terms for using CutMySTEP: your account, your files, prices and paying, how we make and deliver your parts, and what we're responsible for."
+>
+  <div class="short">
+    <h2>The short version</h2>
+    <ul>
+      <li>Uploading and scanning are free. You pay once you've agreed a price, except fixing a model, which is one fixed price paid upfront.</li>
+      <li>Your designs stay yours. We use them only to check, price and make your order.</li>
+      <li>We make what you send and what we agree with you, so tell us the sizes that matter.</li>
+      <li>If we get it wrong, we remake it or refund you. See <a href="/refunds">refunds</a>.</li>
+    </ul>
+  </div>
+
+  <h2>1. Who we are</h2>
+  <p>
+    CutMySTEP checks, designs and makes custom parts. Independent fabricators in Lagos make them for us, and we deliver
+    them anywhere in Nigeria.{runBy} In these terms, "we" and "us" mean CutMySTEP, and "you" means the person or business
+    using the site.
+  </p>
+  <p>
+    By using the site or sending us a request, you agree to these terms. Please read them with
+    our <a href="/privacy">privacy policy</a> and <a href="/refunds">refund policy</a>.
+  </p>
+
+  <h2>2. Your account</h2>
+  <ul>
+    <li>You sign in with a code sent to your email, or with Google. Keep your email safe: anyone who can open it can sign in as you.</li>
+    <li>You're responsible for the requests sent from your account.</li>
+    <li>Give us a phone number that works. We call it to arrange delivery, and send updates on WhatsApp if you said yes.</li>
+    <li>If you're under 18, ask a parent or guardian to place the order.</li>
+  </ul>
+
+  <h2>3. Your files and designs</h2>
+  <ul>
+    <li>You keep the rights to everything you send us: files, drawings, photos and ideas.</li>
+    <li>
+      You let us use them only to check, price, fix, design, make and deliver your order. The fabricator making your part
+      sees the file and the details of the part, not your name or phone number.
+    </li>
+    <li>Only send files you have the right to use. Don't ask us to copy someone else's design without their permission.</li>
+  </ul>
+
+  <h2>4. The scan</h2>
+  <p>
+    When you upload a STEP, DXF or STL file, our scanner measures it in your browser and checks it against fixed
+    fabrication rules. It catches common problems, but it can't know what your part is for. Our engineers look at every
+    order too, but you decide the design, and you're responsible for whether the part is right for its job.
+  </p>
+  <p>If the scan flags something and you tell us it's on purpose, we make it as drawn.</p>
+
+  <h2>5. Prices and paying</h2>
+  <ul>
+    <li>Uploading and scanning are free.</li>
+    <li>Fixing a model is one fixed price. You see it before you pay, and you pay when you send the file.</li>
+    <li>For parts and CAD design, we send you a price in naira. For parts, it includes delivery. Nothing is made until you accept the price and pay.</li>
+    <li>A price is for the order as described: the file, material, thickness, quantity and extras. If you change any of them, we price it again.</li>
+    <li>Payments go through Paystack. We never see or keep your card details.</li>
+  </ul>
+
+  <h2>6. Making your part</h2>
+  <ul>
+    <li>
+      We make it from the file or drawing you sent and the choices we agreed. A made part always differs a little from its
+      file. If an exact size or fit matters, say which sizes in your note.
+    </li>
+    <li>We give you a "ready by" date. It's our best estimate, and if it changes, we tell you straight away.</li>
+    <li>We can turn down any request. If we do, we give back anything you paid for it.</li>
+  </ul>
+
+  <h2>7. Parts we don't make</h2>
+  <ul>
+    <li>Brake and suspension parts for any vehicle.</li>
+    <li>Pressure parts, such as flanges and pressure vessels.</li>
+    <li>Weapons, or parts for them.</li>
+    <li>Anything that's against the law.</li>
+  </ul>
+
+  <h2>8. Delivery</h2>
+  <p>
+    We deliver anywhere in Nigeria, and the cost is in your price. We call you to arrange it, so please make sure
+    someone can receive the part at the address you give. Until we hand it over, the part is our responsibility: if it
+    arrives damaged, tell us and we put it right, as our <a href="/refunds">refund policy</a> explains.
+  </p>
+
+  <h2>9. Fixed models and designs</h2>
+  <p>Once you've paid for a fixed model or a CAD design, the files we send you are yours to use, change and have made anywhere.</p>
+
+  <h2>10. Cancelling</h2>
+  <p>
+    You can cancel any request before you pay, from its page in your dashboard. After you pay,
+    our <a href="/refunds">refund policy</a> explains what happens.
+  </p>
+
+  <h2>11. What we're responsible for</h2>
+  <ul>
+    <li>If we make a mistake, we remake the part or refund you, as our refund policy explains.</li>
+    <li>We're not responsible for how a part is used after delivery, or for losses that follow from that, such as lost time, work or profit.</li>
+    <li>For any order, the most we pay is what you paid us for it.</li>
+    <li>None of this takes away rights you have under Nigerian law that can't be taken away.</li>
+  </ul>
+
+  <h2>12. Changes to these terms</h2>
+  <p>We may update these terms. The date at the top shows the latest version. An order follows the terms in place when you paid for it.</p>
+
+  <h2>13. Law</h2>
+  <p>These terms are governed by the laws of the Federal Republic of Nigeria. If we can't settle a disagreement between us, the courts of Lagos State decide it.</p>
+
+  <h2>14. Questions</h2>
+  <p>To ask about these terms, <Reach />.</p>
+</Legal>

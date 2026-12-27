@@ -1,12 +1,19 @@
 import type { APIRoute } from 'astro';
 import { INDUSTRIES } from '../data/industries';
+import { SERVICES } from '../data/services';
 
 /**
  * The pages we want found on Google, including every industry page. Links in a sitemap must be full addresses, so
  * it stays empty until the live address is set (site.url in src/config.ts). Then submit
  * https://<your domain>/sitemap.xml in Google Search Console.
  */
-const PAGES = ['/', '/industries', ...INDUSTRIES.map((i) => `/industries/${i.slug}`), '/fix', '/cad', '/production'];
+const PAGES = [
+  '/',
+  '/services', ...SERVICES.map((s) => `/services/${s.slug}`),
+  '/industries', ...INDUSTRIES.map((i) => `/industries/${i.slug}`),
+  '/fix', '/cad', '/production',
+  '/terms', '/privacy', '/refunds',
+];
 
 export const GET: APIRoute = ({ site }) => {
   const urls = site ? PAGES.map((p) => `  <url><loc>${new URL(p, site).href}</loc></url>`).join('\n') : '';

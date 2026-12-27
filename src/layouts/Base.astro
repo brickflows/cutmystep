@@ -88,6 +88,11 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
         <a href="/#faq">Questions</a>
         <a href="/app">Your dashboard</a>
       </nav>
+      <nav aria-label="Policies" class="policies">
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/refunds">Refunds</a>
+      </nav>
       {contact && (
         <p>
           {site.bookingUrl && <a href={site.bookingUrl} target="_blank" rel="noopener">Book a call</a>}

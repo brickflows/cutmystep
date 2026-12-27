@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import IndustryStart from '../../app/IndustryStart';
 import { site } from '../../config';
 import { DELIVERY_FAQ, HOW, INDUSTRIES, industry as find, type Industry } from '../../data/industries';
+import { SERVICE_FOR } from '../../data/services';
 
 /** One page per industry, all from the same layout. The words live in src/data/industries.ts. */
 export function getStaticPaths() {
@@ -68,7 +69,7 @@ const dev = import.meta.env.DEV;
         <li>Pay after you agree the price</li>
       </ul>
     </div>
-    <div class="start" id="start">
+    <div class="start-panel" id="start">
       <IndustryStart client:only="preact" industry={i.name} start={i.start} send={i.send}>
         <div slot="fallback" class="start-card"><p>Loading…</p></div>
       </IndustryStart>
@@ -85,7 +86,7 @@ const dev = import.meta.env.DEV;
         <li>
           <h3>{p.name}</h3>
           <p>{p.text}</p>
-          <ul class="tags">{p.how.map((h) => <li>{HOW[h]}</li>)}</ul>
+          <ul class="tags">{p.how.map((h) => <li><a href={`/services/${SERVICE_FOR[h]}`}>{HOW[h]}</a></li>)}</ul>
         </li>
       ))}
     </ul>
@@ -189,35 +190,7 @@ const dev = import.meta.env.DEV;
   .assure { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14.5px; color: var(--soft); }
   .assure li { display: flex; align-items: center; gap: 8px; }
   .assure li::before { content: ''; width: 14px; height: 8px; border: solid var(--blue); border-width: 0 0 2px 2px; transform: rotate(-45deg) translateY(-2px); }
-  .start { scroll-margin-top: 24px; }
-
-  /* The start panel: the scanner, or the short form. Drawn by IndustryStart.tsx. */
-  .start :global(.start-card) {
-    display: grid; gap: 10px; padding: clamp(22px, 3vw, 30px); border: 1px solid var(--line); border-radius: 26px;
-    background: linear-gradient(160deg, #fff 35%, #f2f7fb); box-shadow: 0 30px 60px -32px rgb(16 38 27 / 0.28);
-  }
-  .start :global(.start-card h2) { font-size: 26px; letter-spacing: -0.03em; }
-  .start :global(.start-card > p) { font-size: 15px; }
-  .start :global(.drop) { display: grid; justify-items: stretch; gap: 8px; margin-top: 8px; padding: 0; border: 0; background: none; text-align: center; }
-  .start :global(.drop.over) { outline: 2px dashed var(--blue); outline-offset: 8px; }
-  .start :global(.drop .btn) { width: 100%; min-height: 58px; font-size: 18px; }
-  .start :global(.drop p) { font-size: 14px; }
-  .start :global(.switch) { justify-self: center; margin-top: 4px; }
-  .start :global(.attach) {
-    display: grid; gap: 2px; padding: 16px; border: 1.5px dashed #86a6bd; border-radius: 14px; background: #fff;
-    font: inherit; color: var(--ink); text-align: left; cursor: pointer;
-  }
-  .start :global(.attach:hover) { border-color: var(--blue); background: var(--sky); }
-  .start :global(.attach span) { font-size: 13.5px; color: var(--soft) !important; font-weight: 400 !important; }
-  .start :global(.pair) { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12px; }
-  .start :global(.pair .stack) { gap: 10px; }
-  .start :global(select) {
-    width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #86a6bd; border-radius: 10px; background: #fff; color: var(--ink); font: inherit;
-  }
-  .start :global(.btn.big) { width: 100%; margin-top: 10px; }
-  .start :global(.done) { justify-items: start; }
-  .start :global(.tick) { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); position: relative; }
-  .start :global(.tick::after) { content: ''; position: absolute; left: 14px; top: 13px; width: 16px; height: 9px; border: solid #fff; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+  /* The start panel's own styles are in styles/upload.css (.start-panel), shared with the service pages. */
 
   /* Parts */
   .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -226,6 +199,8 @@ const dev = import.meta.env.DEV;
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li { padding: 4px 11px; border-radius: 999px; background: var(--sky); color: var(--blue-dark); font-size: 13px; font-weight: 550; }
   .tags.big li { padding: 8px 14px; background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 14.5px; }
+  .tags a { color: inherit; text-decoration: none; }
+  .tags a:hover { text-decoration: underline; }
 
   .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
   .photos figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; background: var(--sky); }
@@ -291,7 +266,6 @@ const dev = import.meta.env.DEV;
   @media (max-width: 680px) {
     .parts, .related, .photos, .steps { grid-template-columns: minmax(0, 1fr); }
     .steps { row-gap: 36px; }
-    .start :global(.pair) { grid-template-columns: minmax(0, 1fr); }
     details p { padding-right: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
