@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Brief from '../app/Brief';
+import { site } from '../config';
+
+const offers = [
+  ['From a sketch or photo', 'A drawing on paper, a photo of an old part, or just an idea with rough sizes. We turn it into a proper 3D model.'],
+  ['Made for manufacturing', 'Designed by mechanical engineers who know what laser cutters, press brakes and printers can really do, so it makes first time.'],
+  ['Drawings included', 'Dimensioned PDF drawings, DXF files for cutting and STEP for everyone else. Whatever your fabricator asks for.'],
+  ['Redesign and reverse-engineer', 'Copy a broken part, improve an existing design, or turn an old 2D drawing into a 3D model.'],
+];
+const who = ['Engineers short on time', 'Architects and interior designers', 'Final-year and project students', 'Startups building hardware', 'Workshops that need drawings', 'Inventors with an idea'];
+---
+<Base wide reading backdrop="fan" title={`CAD design from your sketch or idea | ${site.name}`}>
+  <section class="cad">
+    <div class="pitch">
+      <p class="kicker">CAD design</p>
+      <h1>No CAD? <em>We'll draw it.</em></h1>
+      <p class="lede">
+        Tell us what you need. Our engineers model it, check it against real fabrication rules and hand you files any
+        workshop can make from. Then, if you want, we get it made too.
+      </p>
+      <p class="drawing-tag">
+        <b>RHF-001</b>Behind this page: a hand fan we designed whole, from the blades to the battery and the dock. Give us the idea and we draw every part.
+      </p>
+      <div class="offers">
+        {offers.map(([a, b], i) => <article><span>0{i + 1}</span><h2>{a}</h2><p>{b}</p></article>)}
+      </div>
+      <div class="for">
+        <p>Who we design for</p>
+        <ul>{who.map((w) => <li>{w}</li>)}</ul>
+      </div>
+    </div>
+    <aside class="side">
+      <Brief client:only="preact"><div slot="fallback" class="brief-card panel"><p>Loading…</p></div></Brief>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .cad { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(32px, 5vw, 80px); align-items: start; padding: clamp(24px, 5vw, 64px) 0 24px; }
+  .kicker { font: 600 12.5px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky-bright); }
+  h1 { margin: 16px 0 20px; font-size: clamp(40px, 5.4vw, 74px); font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; color: #fff; }
+  em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -0.01em; color: var(--sky-bright); }
+  .lede { max-width: 560px; font-size: 18px; color: rgba(255, 255, 255, 0.82); }
+  .drawing-tag { margin: 22px 0 0; }
+  .offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 32px 0; }
+  .offers article { padding: 22px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; background: rgba(8, 24, 80, 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .offers span { font: 600 12px/1 ui-monospace, Consolas, monospace; color: var(--sky-bright); }
+  .offers h2 { margin: 14px 0 6px; font-size: 20px; letter-spacing: -0.025em; color: #fff; }
+  .offers p { font-size: 14.5px; color: rgba(255, 255, 255, 0.72); }
+  .for > p { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 10px; }
+  .for ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  .for li { padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: rgba(255, 255, 255, 0.08); font: 600 14.5px/1 var(--display); letter-spacing: -0.015em; }
+  .side { position: sticky; top: 24px; }
+
+  .side :global(.brief-card) { display: grid; gap: 10px; padding: 28px; border-radius: 24px; }
+  .side :global(.brief-card h2) { font-size: 26px; margin-bottom: 4px; color: #fff; }
+  .side :global(select), .side :global(input[type='date']) { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid rgba(255, 255, 255, 0.26); border-radius: 10px; font: inherit; }
+  .side :global(fieldset) { margin-top: 8px; }
+  .side :global(legend) { font-weight: 500; margin-bottom: 8px; color: rgba(255, 255, 255, 0.9); }
+  .side :global(.picks) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .side :global(.pick) { position: relative; margin: 0 !important; font-weight: 400 !important; cursor: pointer; }
+  .side :global(.pick input) { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .side :global(.pick span) { display: block; padding: 7px 13px; border: 1px solid rgba(255, 255, 255, 0.26); border-radius: 999px; font-size: 14px; color: #fff !important; }
+  .side :global(.pick input:checked + span) { background: var(--sky-bright); border-color: var(--sky-bright); color: var(--ink) !important; }
+  .side :global(.pick input:focus-visible + span) { outline: 2px solid var(--sky-bright); outline-offset: 2px; }
+  .side :global(.attach) { display: grid; gap: 2px; padding: 16px; border: 1.5px dashed rgba(125, 211, 252, 0.6); border-radius: 12px; background: rgba(255, 255, 255, 0.05); font: inherit; color: #fff; text-align: left; cursor: pointer; }
+  .side :global(.attach:hover) { background: rgba(255, 255, 255, 0.1); }
+  .side :global(.attach span) { font-size: 13.5px; color: rgba(255, 255, 255, 0.6) !important; font-weight: 400 !important; }
+  .side :global(.brief-card .btn.big) { width: 100%; margin-top: 10px; }
+  .side :global(.small) { font-size: 13px; text-align: center; }
+  .side :global(.done) { justify-items: start; }
+  .side :global(.tick) { width: 44px; height: 44px; border-radius: 50%; background: var(--sky-bright); position: relative; }
+  .side :global(.tick::after) { content: ''; position: absolute; left: 14px; top: 13px; width: 16px; height: 9px; border: solid var(--ink); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+
+  @media (max-width: 900px) {
+    .cad { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+  }
+  @media (max-width: 560px) { .offers { grid-template-columns: minmax(0, 1fr); } }
+</style>

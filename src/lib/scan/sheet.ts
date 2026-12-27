@@ -128,33 +128,51 @@ function depth(solid: Solid, from: Vec, direction: Vec): { distance: number; fac
   return best;
 }
 
-/** The depth found over most of the surface, or nothing if the part isn't one even thickness. */
-function sheetThickness(solid: Solid): number | undefined {
+/**
+ * How deep the material is at points spread evenly over the surface, measured straight in from each point:
+ * the wall thickness there. Sorted, thinnest first. Big meshes get fewer points, so the scan stays quick.
+ */
+function wallDepths(solid: Pick<Solid, 'points' | 'faces'>): { depths: number[]; samples: number } {
   const triangles = solid.faces.flatMap((f) => f.triangles);
   const areas = triangles.map((t) => length(triangleNormal(t, solid.points)) / 2);
   const total = areas.reduce((s, a) => s + a, 0);
-  const SAMPLES = 300;
+  const samples = Math.round(Math.min(300, Math.max(60, 4e7 / Math.max(1, triangles.length))));
   const depths: number[] = [];
   let [t, sum] = [0, areas[0] ?? 0];
-  for (let i = 0; i < SAMPLES; i++) {
-    const target = ((i + 0.5) / SAMPLES) * total;
+  for (let i = 0; i < samples; i++) {
+    const target = ((i + 0.5) / samples) * total;
     while (sum < target && t < triangles.length - 1) sum += areas[++t]!;
     const tri = triangles[t]!;
     const n = unit(triangleNormal(tri, solid.points));
     // An uneven spot in the triangle, so the line doesn't run exactly into an edge behind it.
     const [a, b, c] = tri.map((k) => solid.points[k]!) as [Vec, Vec, Vec];
     const from = along(along(along([0, 0, 0], a, 0.37), b, 0.34), c, 0.29);
-    const d = depth(solid, from, [-n[0], -n[1], -n[2]]).distance;
+    const d = depth(solid as Solid, from, [-n[0], -n[1], -n[2]]).distance;
     if (Number.isFinite(d)) depths.push(d);
   }
-  depths.sort((a, b) => a - b);
+  return { depths: depths.sort((a, b) => a - b), samples };
+}
+
+/** The thinnest wall, ignoring the thinnest 2% of the surface (stray readings at sharp edges). */
+function thinnestOf(depths: number[]): number | undefined {
+  if (!depths.length) return undefined;
+  return Math.round(depths[Math.floor(depths.length * 0.02)]! * 100) / 100;
+}
+
+/** The thinnest wall of any closed mesh, e.g. from an STL file. */
+export function thinnestWall(points: Vec[], triangles: [number, number, number][]): number | undefined {
+  return thinnestOf(wallDepths({ points, faces: [{ triangles, edges: [] }] }).depths);
+}
+
+/** The depth found over most of the surface, or nothing if the part isn't one even thickness. */
+function sheetThickness({ depths, samples }: { depths: number[]; samples: number }): number | undefined {
   let best = { from: 0, n: 0 };
   depths.forEach((d, i) => {
     let j = i;
     while (j < depths.length && depths[j]! <= d * 1.03 + 0.01) j++;
     if (j - i > best.n) best = { from: i, n: j - i };
   });
-  if (best.n < SAMPLES * 0.6) return undefined;
+  if (!depths.length || best.n < samples * 0.6) return undefined;
   const value = depths[best.from + Math.floor(best.n / 2)]!;
   return Math.round(value * 100) / 100;
 }
@@ -408,8 +426,11 @@ export function scanSolid(bodies: Body[]): Scan {
   let thickness: number | undefined;
   let [bends, holes, sheets] = [0, 0, 0];
   const merged = new Map<string, Finding>();
-  for (const solid of solids) {
-    const t = sheetThickness(solid);
+  // The thinnest wall anywhere, for 3D printing; the same readings tell a sheet's thickness.
+  const walls = solids.map(wallDepths);
+  const thinnest = thinnestOf(walls.flatMap((w) => w.depths).sort((a, b) => a - b));
+  for (const [i, solid] of solids.entries()) {
+    const t = sheetThickness(walls[i]!);
     if (!t || t > 25.5) continue;
     sheets++;
     thickness ??= t;
@@ -430,9 +451,9 @@ export function scanSolid(bodies: Body[]): Scan {
       detail: "It isn't one even thickness. Send it and we'll tell you if we can make it.",
       at: [],
     });
-    return { report: { size, findings }, drawing: draw(solids) };
+    return { report: { size, findings, thinnest }, drawing: draw(solids) };
   }
   // Only quote one thickness when every piece shares it.
-  const report = { size, bends, holes, findings, ...(solids.length === 1 ? { thickness } : {}) };
+  const report = { size, bends, holes, findings, thinnest, ...(solids.length === 1 ? { thickness } : {}) };
   return { report, drawing: draw(solids) };
 }

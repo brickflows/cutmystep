@@ -9,3 +9,13 @@ export function readContact(text: string): Contact | null {
   if (/^(\+|00)?234[789]\d{9}$/.test(digits)) return { phone: `+${digits.replace(/^(\+|00)/, '')}` };
   return /^\+[1-9]\d{7,14}$/.test(digits) ? { phone: digits } : null;
 }
+
+/** A phone number in full international form (+234…), or null when it isn't one. */
+export function readPhone(text: string): string | null {
+  const contact = readContact(text);
+  return contact && 'phone' in contact ? contact.phone : null;
+}
+
+/** A wa.me link: digits only, country code first. With text, WhatsApp opens with that message typed in, ready to send. */
+export const whatsappLink = (phone: string, text?: string) =>
+  `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;

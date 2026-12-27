@@ -1,13 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Page not found | CutMySTEP" noindex>
+<Base title="Page not found | CutMySTEP" noindex backdrop="ship">
   <div class="missing">
-    <h1>We can't find that page</h1>
-    <a class="btn" href="/">Go to the home page</a>
+    <div class="panel">
+      <p class="code">404</p>
+      <h1>This page sailed off without us</h1>
+      <p>The link may be old, or mistyped. Everything else is where you left it.</p>
+      <div class="actions">
+        <a class="btn" href="/">Go to the home page</a>
+        <a class="btn plain" href="/app">Your dashboard</a>
+      </div>
+    </div>
   </div>
 </Base>
 
 <style>
-  .missing { padding-top: 56px; display: grid; gap: 24px; justify-items: start; }
+  .missing { min-height: calc(100svh - 200px); display: grid; place-items: center; padding-block: 24px 48px; }
+  .panel { max-width: 440px; display: grid; gap: 12px; }
+  .code { font: 600 12.5px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; color: var(--sky-bright) !important; }
+  h1 { font-size: 32px; letter-spacing: -0.04em; color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 </style>

@@ -1,17 +1,23 @@
 @import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
 
 :root {
   color-scheme: light;
-  --ink: #10261b;
-  --soft: #456353;
-  --green: #0a7a43;
-  --green-dark: #075c32;
-  --mint: #e8f6ee;
-  --line: #d3e6da;
+  /* Sky blue brand. --blue passes contrast for white text and for links on white. */
+  --ink: #0b1e2d;
+  --soft: #4a6275;
+  --blue: #0277b6;
+  --blue-dark: #025d8f;
+  --sky-bright: #7dd3fc;
+  --sky: #e6f4fc;
+  --line: #cfe3f0;
   --orange: #ff7a1a;
   --peach: #fff0e4;
   --error: #b23c00;
   --column: 640px;
+  --display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -22,7 +28,7 @@ body {
   font: 400 16px/1.55 'Inter Variable', Inter, system-ui, sans-serif;
 }
 h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
-h1, h2 { font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+h1, h2 { font-family: var(--display); font-weight: 650; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
 h1 { font-size: clamp(32px, 6vw, 44px); letter-spacing: -0.03em; }
 h2 { font-size: 22px; }
 p { color: var(--soft); text-wrap: pretty; }
@@ -30,27 +36,33 @@ ul, ol { list-style: none; }
 a { color: inherit; }
 fieldset { border: 0; }
 [hidden] { display: none !important; }
+/* Read out by screen readers, not shown. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .column { max-width: calc(var(--column) + 40px); margin-inline: auto; padding-inline: 20px; }
+.column.wide { max-width: 1220px; padding-inline: clamp(20px, 4vw, 40px); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 46px; padding: 8px 20px;
-  border: 1px solid var(--green); border-radius: 999px;
-  background: var(--green); color: #fff;
+  border: 1px solid var(--blue); border-radius: 999px;
+  background: var(--blue); color: #fff;
   font: inherit; font-weight: 550; text-decoration: none; cursor: pointer;
 }
-.btn:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.btn:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .btn.plain { background: #fff; color: var(--ink); border-color: var(--line); }
-.btn.plain:hover { background: var(--mint); }
+.btn.plain:hover { background: var(--sky); }
 .btn.big { min-height: 54px; padding-inline: 30px; font-size: 18px; }
+.btn.sm { min-height: 40px; padding: 6px 16px; font-size: 14.5px; }
+.btn.dark { background: var(--ink); border-color: var(--ink); }
+.btn.dark:hover { background: #000; border-color: #000; }
 .link {
   padding: 8px 0; border: 0; background: none; color: var(--ink);
-  font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: var(--green); text-underline-offset: 4px; cursor: pointer;
+  font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 4px; cursor: pointer;
 }
-.link:hover { color: var(--green); }
-:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.link:hover { color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 
 /* Forms */
 .stack { display: grid; gap: 10px; }
@@ -58,15 +70,81 @@ fieldset { border: 0; }
 .stack label span { font-weight: 400; color: var(--soft); }
 .stack input, .stack textarea {
   width: 100%; min-height: 46px; padding: 10px 14px;
-  border: 1px solid #7fa38f; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; resize: vertical;
+  border: 1px solid #86a6bd; border-radius: 10px; background: #fff; color: var(--ink); font: inherit; resize: vertical;
 }
 .stack .btn { margin-top: 6px; }
 .stack .code { font-size: 22px; letter-spacing: 0.2em; }
+/* A tick box with its words beside it, like "Send my updates on WhatsApp". */
+label.check, .stack label.check { display: flex; align-items: center; gap: 10px; margin-top: 0; font-weight: 400; cursor: pointer; }
+label.check input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--blue); cursor: pointer; }
+label.check span, .stack label.check span { color: inherit; font-weight: 400; }
 .row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .or { text-align: center; font-size: 14px; }
 .error { color: var(--error); font-weight: 500; }
 .error:empty { display: none; }
 .notice { background: var(--peach); color: var(--ink); padding: 14px 16px; border-radius: 10px; }
+
+/* Blueprint backdrops: one of our drawings behind the page, with a fine grain over it so it reads crisp.
+   The grain is drawn by the browser, so it stays sharp on any screen and costs no download.
+   Each page picks the drawing that fits what the page is for (see Base.astro). */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.7 .7 .7 0 -.55 .7 .7 .7 0 -.55 .7 .7 .7 0 -.55 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+.bp-drone { --bp: url(/bg/drone.webp); --bp-sm: url(/bg/drone-sm.webp); }
+.bp-ship { --bp: url(/bg/ship.webp); --bp-sm: url(/bg/ship-sm.webp); }
+.bp-camera { --bp: url(/bg/camera.webp); --bp-sm: url(/bg/camera-sm.webp); }
+.bp-blaster { --bp: url(/bg/blaster.webp); --bp-sm: url(/bg/blaster-sm.webp); }
+.bp-fan { --bp: url(/bg/fan.webp); --bp-sm: url(/bg/fan-sm.webp); }
+body.blueprint {
+  /* How much the drawing is dimmed. Pages with a lot to read dim it more. */
+  --veil: 0.4;
+  /* Darker behind the header so the menu stays readable over the drawing's lines. */
+  --shade: linear-gradient(rgba(4, 16, 60, 0.85), rgba(4, 16, 60, var(--veil)) 150px);
+  background-color: #1238b0;
+  background-image: var(--grain), var(--shade), var(--bp);
+  background-size: 200px 200px, auto, cover;
+  background-position: 0 0, 0 0, center;
+  background-attachment: fixed;
+  background-blend-mode: overlay, normal, normal;
+  color: #fff;
+}
+body.blueprint.reading { --veil: 0.64; }
+@media (max-width: 900px) {
+  body.blueprint { background-image: var(--grain), var(--shade), var(--bp-sm); background-attachment: scroll; }
+  body.blueprint.reading { background-attachment: fixed; }
+}
+
+/* Says what the drawing behind the page is, and why it's there. */
+.drawing-tag {
+  display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
+  margin: 8px 0 40px; padding: 8px 14px 8px 10px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(4, 16, 60, 0.45);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.8); font-size: 13px; line-height: 1.35;
+}
+.drawing-tag b { flex: none; font: 600 11px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--sky-bright); white-space: nowrap; }
+
+/* A frosted-glass card on the blueprint: dark and see-through, so it blends in instead of glaring. */
+.panel {
+  padding: clamp(22px, 5vw, 32px); border-radius: 22px; color: #fff;
+  background: rgba(8, 24, 80, 0.42); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 30px 60px -30px rgba(2, 8, 30, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.panel p { color: rgba(255, 255, 255, 0.72); }
+.panel .stack label { color: rgba(255, 255, 255, 0.9); font-weight: 500; }
+.panel .stack input, .panel .stack textarea, .panel select, .panel input[type='date'] { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.26); color: #fff; }
+.panel select option { background: #0b1e4a; color: #fff; }
+.panel input[type='date'] { color-scheme: dark; }
+.panel ::placeholder { color: rgba(255, 255, 255, 0.45); }
+.panel .stack label span { color: rgba(255, 255, 255, 0.55); }
+.panel .stack label.check span { color: rgba(255, 255, 255, 0.9); }
+.panel .stack input:hover { border-color: rgba(255, 255, 255, 0.42); }
+.panel .btn.plain { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.26); color: #fff; }
+.panel .btn.plain:hover { background: rgba(255, 255, 255, 0.16); }
+.panel .link { color: #fff; text-decoration-color: var(--sky-bright); }
+.panel .error { color: #ffb48a; }
+.panel :focus-visible { outline-color: var(--sky-bright); }
 
 /* Numbered markers, on the drawing and in the scan */
 .mark {

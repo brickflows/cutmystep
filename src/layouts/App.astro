@@ -1,0 +1,36 @@
+---
+// The signed-in dashboard. It has its own menu (in AppShell), not the website's header and footer.
+import '../styles/global.css';
+import '../styles/upload.css';
+import '../styles/app.css';
+import AppShell, { type View } from '../app/dash/AppShell';
+import { site } from '../config';
+
+interface Props {
+  title: string;
+  view: View;
+}
+const { title, view } = Astro.props;
+// The drawing in the page's banner, fetched early so it's there when the page appears.
+const art = ({ dashboard: 'ship', files: 'drone', fix: 'camera', cad: 'fan', production: 'blaster' } as Partial<Record<View, string>>)[view];
+---
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} | ${site.name}`}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4f3ee" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {art && <link rel="preload" as="image" type="image/webp" href={`/bg/${art}-ink.webp`} />}
+  </head>
+  <body class="app-body">
+    <AppShell view={view} client:only="preact">
+      <div slot="fallback" class="app-skeleton">
+        <div class="skel-side"></div>
+        <div class="loading" role="status"><span class="spinner" aria-hidden="true"></span><span class="sr">Loading your dashboard</span></div>
+      </div>
+    </AppShell>
+  </body>
+</html>

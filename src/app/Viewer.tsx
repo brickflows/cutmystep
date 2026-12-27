@@ -34,16 +34,18 @@ export default function Viewer({ scan, selected, onSelect }: Props) {
     const scene = new Scene();
     const isFlat = index.length === 0;
     const edges = new BufferGeometry().setAttribute('position', new BufferAttribute(lines, 3));
-    const edgeInk = new LineBasicMaterial({ color: 0x0b5a33 });
+    const edgeInk = new LineBasicMaterial({ color: 0x0b4f7a });
     scene.add(new LineSegments(edges, edgeInk));
     const solid = new BufferGeometry().setAttribute('position', new BufferAttribute(positions, 3));
     solid.setIndex(new BufferAttribute(index, 1));
-    const paint = new MeshLambertMaterial({ color: 0xcdf2db, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const paint = new MeshLambertMaterial({ color: 0xd3e9f7, flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     scene.add(new Mesh(solid, paint));
     const sun = new DirectionalLight(0xffffff, 1.5);
-    scene.add(new AmbientLight(0xeafff2, 2.3), sun);
+    scene.add(new AmbientLight(0xeef6ff, 2.3), sun);
 
-    const sphere = new Box3().setFromBufferAttribute(edges.getAttribute('position') as BufferAttribute).getBoundingSphere(new Sphere());
+    // Framed on its edges, or on the whole surface when it has none (a smooth mesh from an STL).
+    const outline = (lines.length ? edges : solid).getAttribute('position') as BufferAttribute;
+    const sphere = new Box3().setFromBufferAttribute(outline).getBoundingSphere(new Sphere());
     const r = sphere.radius || 1;
     const camera = new PerspectiveCamera(30, 1, r / 50, r * 50);
     camera.up.set(0, 0, 1);

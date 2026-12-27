@@ -1,0 +1,300 @@
+---
+import '../../styles/upload.css';
+import Base from '../../layouts/Base.astro';
+import IndustryStart from '../../app/IndustryStart';
+import { site } from '../../config';
+import { DELIVERY_FAQ, HOW, INDUSTRIES, industry as find, type Industry } from '../../data/industries';
+
+/** One page per industry, all from the same layout. The words live in src/data/industries.ts. */
+export function getStaticPaths() {
+  return INDUSTRIES.map((i) => ({ params: { slug: i.slug }, props: { i } }));
+}
+
+const { i } = Astro.props as { i: Industry };
+const faq = [...i.faq, DELIVERY_FAQ];
+const related = i.related.map(find).filter((r): r is Industry => !!r);
+const lower = i.name.toLowerCase();
+
+// Structured data: Google reads these to understand the page. Breadcrumbs need the live address, so they wait for it.
+const page = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const data = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: `Custom parts for ${lower}`,
+    serviceType: 'Custom metal fabrication and 3D printing',
+    description: i.description,
+    areaServed: { '@type': 'Country', name: 'Nigeria' },
+    provider: { '@type': 'Organization', name: site.name, ...(Astro.site ? { url: Astro.site.href } : {}) },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+  ...(page
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Industries', item: new URL('/industries', Astro.site).href },
+          { '@type': 'ListItem', position: 2, name: i.name, item: page },
+        ],
+      }]
+    : []),
+];
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+const steps = [
+  ['Send what you have', ''],
+  ['We check it and price it', 'An engineer works out the best way to make it and sends you a price in naira. Nothing is cut until you accept it.'],
+  ['Made and delivered', 'Our fabricators in Lagos make it. We check it against what you asked for, then deliver it anywhere in Nigeria.'],
+];
+const dev = import.meta.env.DEV;
+---
+<Base wide title={i.title} description={i.description}>
+  <script type="application/ld+json" slot="head" set:html={json} />
+
+  <section class="hero">
+    <div class="hero-text">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/industries">Industries</a><span aria-hidden="true">/</span><span aria-current="page">{i.name}</span>
+      </nav>
+      <h1>{i.headline[0]} <em>{i.headline[1]}</em></h1>
+      <p class="lede">{i.lede}</p>
+      <ul class="assure">
+        <li>Made in Lagos, delivered across Nigeria</li>
+        <li>One part or a batch</li>
+        <li>Pay after you agree the price</li>
+      </ul>
+    </div>
+    <div class="start" id="start">
+      <IndustryStart client:only="preact" industry={i.name} start={i.start} send={i.send}>
+        <div slot="fallback" class="start-card"><p>Loading…</p></div>
+      </IndustryStart>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <p class="kicker">What we make</p>
+      <h2>Parts for {lower}.</h2>
+    </div>
+    <ul class="parts">
+      {i.parts.map((p) => (
+        <li>
+          <h3>{p.name}</h3>
+          <p>{p.text}</p>
+          <ul class="tags">{p.how.map((h) => <li>{HOW[h]}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+    {i.photos.length > 0 ? (
+      <div class="photos">
+        {i.photos.map((ph) => <figure><img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" /></figure>)}
+        <p class="photo-note">{i.made ? 'Parts we’ve made.' : 'Examples of the kind of parts we make.'}</p>
+      </div>
+    ) : dev && (
+      <div class="photos placeholder" aria-hidden="true">
+        {[1, 2, 3].map((n) => <figure><span>Photo {n}<br /><code>public/industries/{i.slug}-{n}.webp</code></span></figure>)}
+        <p class="photo-note">Only shown in npm run dev: add photos to src/data/industries.ts and they replace these.</p>
+      </div>
+    )}
+  </section>
+
+  <section class="block">
+    <div class="head">
+      <p class="kicker">How to start</p>
+      <h2>From your hands to <em>a finished part.</em></h2>
+    </div>
+    <ol class="steps">
+      {steps.map(([title, text], n) => (
+        <li>
+          <span class="step-num">0{n + 1}</span>
+          <h3>{title}</h3>
+          {n === 0 ? <ul class="bring">{i.bring.map((b) => <li>{b}</li>)}</ul> : <p>{text}</p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="block tips-block">
+    <div class="tips">
+      <div class="head">
+        <p class="kicker">Before you send it</p>
+        <h2>Get it right <em>the first time.</em></h2>
+      </div>
+      <ul class="tip-list">
+        {i.tips.map((t) => <li><h3>{t.title}</h3><p>{t.text}</p></li>)}
+      </ul>
+    </div>
+    <aside class="materials">
+      <h3>Materials we use</h3>
+      <ul class="tags big">{i.materials.map((m) => <li>{m}</li>)}</ul>
+      <p>Not sure which? Tell us what the part does and where it goes. We suggest one with your price.</p>
+    </aside>
+  </section>
+
+  <section class="block faq">
+    <div class="head">
+      <p class="kicker">Questions</p>
+      <h2>Good to know.</h2>
+    </div>
+    <div class="qs">
+      {faq.map(([q, a], n) => <details open={n === 0}><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="block">
+      <div class="head row-head">
+        <div>
+          <p class="kicker">Other trades</p>
+          <h2>We make parts for these too.</h2>
+        </div>
+        <a class="link" href="/industries">See every industry</a>
+      </div>
+      <ul class="related">
+        {related.map((r) => (
+          <li><a href={`/industries/${r.slug}`}><h3>{r.name}</h3><p>{r.short}</p><span class="go" aria-hidden="true">→</span></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="end">
+    <div>
+      <h2>Not sure where your part fits? <em>Send it anyway.</em></h2>
+      <p>A photo, a drawing or a CAD file. An engineer looks at every one, and we deliver anywhere in Nigeria.</p>
+    </div>
+    <a class="btn big light" href="#start">Start now</a>
+  </section>
+</Base>
+
+<style>
+  section { padding-top: clamp(64px, 9vw, 112px); }
+  em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -0.01em; color: var(--blue); }
+  .kicker { font: 600 12.5px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); }
+  h2 { font-size: clamp(30px, 4vw, 50px); font-weight: 700; line-height: 1; letter-spacing: -0.045em; }
+  h3 { margin: 0; font: 650 20px/1.15 var(--display); letter-spacing: -0.025em; }
+  .head { display: grid; gap: 14px; max-width: 720px; margin-bottom: 36px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(28px, 5vw, 72px); align-items: start; padding-top: clamp(24px, 5vw, 56px); }
+  .crumbs { display: flex; gap: 8px; font-size: 14px; color: var(--soft); }
+  .crumbs a { color: var(--blue); text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  h1 { margin: 18px 0 20px; font-size: clamp(36px, 5vw, 66px); font-weight: 700; line-height: 0.96; letter-spacing: -0.05em; }
+  .lede { max-width: 540px; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; margin-bottom: 24px; }
+  .assure { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14.5px; color: var(--soft); }
+  .assure li { display: flex; align-items: center; gap: 8px; }
+  .assure li::before { content: ''; width: 14px; height: 8px; border: solid var(--blue); border-width: 0 0 2px 2px; transform: rotate(-45deg) translateY(-2px); }
+  .start { scroll-margin-top: 24px; }
+
+  /* The start panel: the scanner, or the short form. Drawn by IndustryStart.tsx. */
+  .start :global(.start-card) {
+    display: grid; gap: 10px; padding: clamp(22px, 3vw, 30px); border: 1px solid var(--line); border-radius: 26px;
+    background: linear-gradient(160deg, #fff 35%, #f2f7fb); box-shadow: 0 30px 60px -32px rgb(16 38 27 / 0.28);
+  }
+  .start :global(.start-card h2) { font-size: 26px; letter-spacing: -0.03em; }
+  .start :global(.start-card > p) { font-size: 15px; }
+  .start :global(.drop) { display: grid; justify-items: stretch; gap: 8px; margin-top: 8px; padding: 0; border: 0; background: none; text-align: center; }
+  .start :global(.drop.over) { outline: 2px dashed var(--blue); outline-offset: 8px; }
+  .start :global(.drop .btn) { width: 100%; min-height: 58px; font-size: 18px; }
+  .start :global(.drop p) { font-size: 14px; }
+  .start :global(.switch) { justify-self: center; margin-top: 4px; }
+  .start :global(.attach) {
+    display: grid; gap: 2px; padding: 16px; border: 1.5px dashed #86a6bd; border-radius: 14px; background: #fff;
+    font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  }
+  .start :global(.attach:hover) { border-color: var(--blue); background: var(--sky); }
+  .start :global(.attach span) { font-size: 13.5px; color: var(--soft) !important; font-weight: 400 !important; }
+  .start :global(.pair) { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12px; }
+  .start :global(.pair .stack) { gap: 10px; }
+  .start :global(select) {
+    width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid #86a6bd; border-radius: 10px; background: #fff; color: var(--ink); font: inherit;
+  }
+  .start :global(.btn.big) { width: 100%; margin-top: 10px; }
+  .start :global(.done) { justify-items: start; }
+  .start :global(.tick) { width: 44px; height: 44px; border-radius: 50%; background: var(--blue); position: relative; }
+  .start :global(.tick::after) { content: ''; position: absolute; left: 14px; top: 13px; width: 16px; height: 9px; border: solid #fff; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+
+  /* Parts */
+  .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .parts > li { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+  .parts p { flex: 1; font-size: 15.5px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li { padding: 4px 11px; border-radius: 999px; background: var(--sky); color: var(--blue-dark); font-size: 13px; font-weight: 550; }
+  .tags.big li { padding: 8px 14px; background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 14.5px; }
+
+  .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .photos figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px; background: var(--sky); }
+  .photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-note { grid-column: 1 / -1; font-size: 13.5px; }
+  .placeholder figure { display: grid; place-items: center; border: 1.5px dashed #9cc3dc; background: #f6fbfe; text-align: center; font-size: 14px; color: var(--soft); }
+  .placeholder code { font-size: 12px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
+  .steps > li { position: relative; padding: 26px 28px 0 0; }
+  .steps > li::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+  .step-num { display: block; margin-bottom: 16px; font: 700 clamp(48px, 5.5vw, 68px)/0.9 var(--display); letter-spacing: -0.06em; color: #cfe0ec; }
+  .steps p { margin-top: 8px; font-size: 16px; }
+  .bring { display: grid; gap: 8px; margin-top: 10px; }
+  .bring li { display: flex; gap: 10px; font-size: 16px; color: var(--soft); }
+  .bring li::before { content: ''; flex: none; width: 7px; height: 7px; margin-top: 9px; border-radius: 2px; background: var(--blue); }
+
+  /* Tips and materials */
+  .tips-block { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .tip-list { display: grid; border-top: 1px solid var(--line); }
+  .tip-list li { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 6px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .tip-list h3 { font-size: 18px; }
+  .tip-list p { font-size: 16px; }
+  .materials { display: grid; gap: 16px; padding: 28px; border-radius: 24px; background: var(--sky); }
+  .materials p { font-size: 15px; }
+
+  /* Questions */
+  .faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .faq .head { position: sticky; top: 24px; margin-bottom: 0; }
+  .qs { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font: 600 19px/1.25 var(--display); letter-spacing: -0.02em; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; font: 400 20px/1 'Inter Variable', sans-serif; color: var(--blue); transition: transform 0.2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { padding: 0 52px 20px 0; font-size: 16px; }
+
+  /* Related trades */
+  .row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 24px; max-width: none; }
+  .row-head > div { display: grid; gap: 14px; }
+  .related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .related a { position: relative; display: grid; gap: 8px; height: 100%; padding: 24px 24px 52px; border: 1px solid var(--line); border-radius: 20px; background: #fff; text-decoration: none; transition: border-color 0.2s, transform 0.2s; }
+  .related a:hover { border-color: #a9cde3; transform: translateY(-3px); }
+  .related p { font-size: 15px; }
+  .related .go { position: absolute; left: 24px; bottom: 18px; color: var(--blue); font-size: 20px; transition: transform 0.2s; }
+  .related a:hover .go { transform: translateX(4px); }
+
+  /* Closing call to action */
+  .end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 28px; margin: clamp(64px, 9vw, 112px) 0 24px; padding: clamp(32px, 5vw, 64px); border-radius: 32px; background: var(--blue-dark) radial-gradient(rgb(255 255 255 / 0.12) 0.8px, transparent 0.8px) 0 0 / 22px 22px; color: #fff; }
+  .end h2 { max-width: 680px; }
+  .end em { color: var(--sky-bright); }
+  .end p { margin-top: 14px; color: #cfe6f3; font-size: 17px; }
+  .btn.light { background: #fff; color: var(--ink); border-color: #fff; }
+  .btn.light:hover { background: var(--sky); border-color: var(--sky); }
+
+  @media (max-width: 1000px) {
+    .hero, .faq, .tips-block { grid-template-columns: minmax(0, 1fr); }
+    .parts, .related, .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .faq .head { position: static; }
+    .tip-list li { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 680px) {
+    .parts, .related, .photos, .steps { grid-template-columns: minmax(0, 1fr); }
+    .steps { row-gap: 36px; }
+    .start :global(.pair) { grid-template-columns: minmax(0, 1fr); }
+    details p { padding-right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .related a, .related .go, summary::after { transition: none; }
+  }
+</style>

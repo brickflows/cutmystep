@@ -15,6 +15,8 @@ export interface Report {
   thickness?: number;
   bends?: number;
   holes?: number;
+  /** The thinnest wall, in mm, for 3D printing. Missing for flat drawings (DXF). */
+  thinnest?: number;
   findings: Finding[];
 }
 

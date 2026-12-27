@@ -13,7 +13,10 @@
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.7",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/source-serif-4": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "astro": "^7.5.3",
     "dxf-parser": "^1.1.2",

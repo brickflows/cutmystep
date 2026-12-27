@@ -2,6 +2,7 @@
 import wasmUrl from 'occt-import-js/dist/occt-import-js.wasm?url';
 import { scanDxf } from './dxf';
 import { scanStep } from './step';
+import { scanStl } from './stl';
 import type { Scan } from './types';
 
 export type Stage = 'load' | 'read' | 'check';
@@ -17,6 +18,12 @@ self.onmessage = async ({ data }: MessageEvent<{ file: File }>) => {
       const text = await file.text();
       send({ stage: 'check' });
       return send({ scan: scanDxf(text) });
+    }
+    if (/\.stl$/i.test(file.name)) {
+      send({ stage: 'read' });
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      send({ stage: 'check' });
+      return send({ scan: scanStl(bytes) });
     }
     send({ stage: 'load' });
     const response = await fetch(wasmUrl);

@@ -23,6 +23,17 @@ export const RULES = {
   sheetLength: 2440,
 };
 
+/**
+ * 3D printing limits, for a common desktop printer (FDM, 0.4 mm nozzle). General guide values: change them to the
+ * printers our fabricators really use.
+ */
+export const PRINT = {
+  /** The biggest part one printer takes, in mm, any way round. */
+  bed: [220, 220, 250] as const,
+  /** Thinnest wall that prints reliably (two passes of a 0.4 mm nozzle), in mm. */
+  minWall: 0.8,
+};
+
 /** Measured sizes carry a little rounding from the mesh, so limits get this much slack. */
 export const SLACK = 0.02;
 

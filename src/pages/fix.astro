@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import Fix from '../app/Fix';
+import { site } from '../config';
+
+const gets = [
+  ['Every problem fixed', 'All the problems the scanner found, plus anything else our engineers spot checking by hand.'],
+  ['A corrected model', 'Your part back as a clean STEP file, with a flat pattern DXF when it is sheet metal.'],
+  ['What we changed, and why', 'A short note for each change, so you learn the rule and your next part passes first time.'],
+  ['Ready to make', 'Get a price to have it cut, bent, welded or printed by our fabricators in Lagos, and delivered anywhere in Nigeria.'],
+];
+const steps = [
+  ['Pay once', 'One fixed price for the file. No quote to wait for.'],
+  ['We fix it', 'An engineer goes through the model and corrects it.'],
+  ['You approve it', 'The fixed file arrives in your dashboard. Happy? We make it.'],
+];
+---
+<Base wide reading backdrop="camera" title={`Let us fix your CAD model | ${site.name}`}>
+  <section class="fix">
+    <div class="pitch">
+      <p class="kicker">CAD fixing</p>
+      <h1>Let our engineers <em>fix it</em> for you.</h1>
+      <p class="lede">
+        Holes too close to bends, flanges too short to bend, sizes that don't line up. You don't have to hunt for them.
+        Send us the file and get it back right, ready to make.
+      </p>
+      <p class="drawing-tag">
+        <b>MLC-001</b>Behind this page: a camera we drew part by part. Every piece has to fit the next. We read your model with the same care.
+      </p>
+
+      <ul class="gets">
+        {gets.map(([a, b]) => <li><strong>{a}</strong><p>{b}</p></li>)}
+      </ul>
+
+      <ol class="mini-steps">
+        {steps.map(([a, b], i) => <li><span>{i + 1}</span><div><strong>{a}</strong><p>{b}</p></div></li>)}
+      </ol>
+    </div>
+    <aside class="checkout">
+      <Fix client:only="preact"><div slot="fallback" class="fix-card panel"><p>Loading…</p></div></Fix>
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .fix { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(32px, 5vw, 80px); align-items: start; padding: clamp(24px, 5vw, 64px) 0 24px; }
+  .kicker { font: 600 12.5px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky-bright); }
+  h1 { margin: 16px 0 20px; font-size: clamp(38px, 5vw, 68px); font-weight: 700; line-height: 0.95; letter-spacing: -0.05em; color: #fff; }
+  em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -0.01em; color: var(--sky-bright); }
+  .lede { max-width: 540px; font-size: 18px; color: rgba(255, 255, 255, 0.82); }
+  .drawing-tag { margin: 22px 0 0; }
+  .gets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 32px 0; }
+  .gets li { padding: 20px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; background: rgba(8, 24, 80, 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .gets strong { font: 650 18px/1.2 var(--display); letter-spacing: -0.02em; }
+  .gets p { margin-top: 6px; font-size: 14.5px; color: rgba(255, 255, 255, 0.72); }
+  .mini-steps { display: grid; gap: 14px; }
+  .mini-steps li { display: flex; gap: 14px; align-items: start; }
+  .mini-steps span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 650; font-size: 14px; }
+  .mini-steps p { font-size: 15px; color: rgba(255, 255, 255, 0.72); }
+  .checkout { position: sticky; top: 24px; }
+
+  .checkout :global(.fix-card) { display: grid; gap: 16px; padding: 28px; border-radius: 24px; }
+  .checkout :global(.fix-card h2) { font-size: 26px; color: #fff; }
+  .checkout :global(.price) { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+  .checkout :global(.price strong) { font: 700 38px/1 var(--display); letter-spacing: -0.04em; color: #fff; }
+  .checkout :global(.price span) { font-size: 14px; }
+  .checkout :global(.file-box) { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px; background: rgba(255, 255, 255, 0.06); font: inherit; color: inherit; text-align: left; }
+  .checkout :global(.file-box > div) { display: grid; flex: 1; }
+  .checkout :global(.file-box strong) { font-weight: 600; overflow-wrap: anywhere; }
+  .checkout :global(.file-box span) { font-size: 13.5px; color: rgba(255, 255, 255, 0.65); }
+  .checkout :global(.file-box.empty) { display: grid; gap: 4px; padding: 26px 20px; border: 1.5px dashed rgba(125, 211, 252, 0.6); cursor: pointer; text-align: center; }
+  .checkout :global(.file-box.empty:hover) { background: rgba(255, 255, 255, 0.1); }
+  .checkout :global(.file-icon) { display: grid; place-items: center; flex: none; width: 46px; height: 54px; border-radius: 8px; background: #fff; color: var(--ink) !important; font: 700 11px/1 ui-monospace, Consolas, monospace !important; }
+  .checkout :global(.fix-card .btn.big) { width: 100%; }
+  .checkout :global(.small) { margin-top: -6px; font-size: 13px; text-align: center; }
+  .checkout :global(.done) { justify-items: start; }
+  .checkout :global(.tick) { width: 44px; height: 44px; border-radius: 50%; background: var(--sky-bright); position: relative; }
+  .checkout :global(.tick::after) { content: ''; position: absolute; left: 14px; top: 13px; width: 16px; height: 9px; border: solid var(--ink); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+
+  @media (max-width: 900px) {
+    .fix { grid-template-columns: minmax(0, 1fr); }
+    .checkout { position: static; grid-row: 2; }
+  }
+  @media (max-width: 560px) { .gets { grid-template-columns: minmax(0, 1fr); } }
+</style>

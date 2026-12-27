@@ -1,0 +1,269 @@
+---
+/**
+ * A bent bracket with a welded gusset, drawn in isometric view.
+ * mode="loop": it starts as a pencil sketch, becomes a CAD drawing, gets checked, then turns into metal.
+ * mode="still": just the finished metal part, with optional scan markers.
+ */
+interface Props {
+  mode?: 'loop' | 'still';
+  marks?: boolean;
+}
+const { mode = 'loop', marks = false } = Astro.props;
+
+type P3 = [number, number, number];
+const W = 150, D = 90, H = 80, T = 5, R = 7;
+const S = 1.55, OX = 175, OY = 150;
+const C30 = Math.cos(Math.PI / 6);
+
+const pt = ([x, y, z]: P3) => [OX + (x - y) * C30 * S, OY + (x + y) * 0.5 * S - z * S] as const;
+const f = (n: number) => Math.round(n * 10) / 10;
+const poly = (ps: P3[]) => ps.map(pt).map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('') + 'Z';
+
+// Seeded random numbers, so the sketch wobbles the same way on every build.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+
+const g0 = W / 2 - T / 2, g1 = W / 2 + T / 2;
+type Face = { kind: 'top' | 'front' | 'right'; pts: P3[] };
+const faceList: Face[] = [
+  { kind: 'top', pts: [[0, 0, H], [W, 0, H], [W, T, H], [0, T, H]] },
+  { kind: 'right', pts: [[W, 0, T], [W, T, T], [W, T, H], [W, 0, H]] },
+  { kind: 'front', pts: [[0, T, T], [W, T, T], [W, T, H], [0, T, H]] },
+  { kind: 'right', pts: [[W, 0, 0], [W, D, 0], [W, D, T], [W, 0, T]] },
+  { kind: 'top', pts: [[0, T, T], [W, T, T], [W, D, T], [0, D, T]] },
+  { kind: 'front', pts: [[0, D, 0], [W, D, 0], [W, D, T], [0, D, T]] },
+];
+const faces = faceList.map((x) => ({ ...x, d: poly(x.pts) }));
+
+const gusset = [
+  { kind: 'top' as const, pts: [[g0, T, 0.72 * H], [g1, T, 0.72 * H], [g1, 0.62 * D, T], [g0, 0.62 * D, T]] as P3[] },
+  { kind: 'right' as const, pts: [[g1, T, T], [g1, T, 0.72 * H], [g1, 0.62 * D, T]] as P3[] },
+].map((x) => ({ ...x, d: poly(x.pts) }));
+
+const circle = (c: P3, plane: 'z' | 'y', r = R, turns = 1, wobble = 0) => {
+  const n = 40;
+  return Array.from({ length: Math.round(n * turns) + 1 }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r + wobble * Math.sin(a * 3 + seed);
+    const p: P3 = plane === 'z'
+      ? [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a), c[2]]
+      : [c[0] + rr * Math.cos(a), c[1], c[2] + rr * Math.sin(a)];
+    const [x, y] = pt(p);
+    return `${i ? 'L' : 'M'}${f(x)} ${f(y)}`;
+  }).join('');
+};
+const holes: [P3, 'z' | 'y'][] = [
+  [[28, 64, T], 'z'], [[W - 28, 64, T], 'z'],
+  [[28, T, 56], 'y'], [[W - 28, T, 56], 'y'],
+];
+
+// Every visible edge once, for the CAD lines and the sketch.
+const seen = new Set<string>();
+const edges: [P3, P3][] = [];
+for (const face of [...faces, ...gusset]) {
+  face.pts.forEach((a, i) => {
+    const b = face.pts[(i + 1) % face.pts.length];
+    const key = [a, b].map((p) => p.join(',')).sort().join('|');
+    if (!seen.has(key)) { seen.add(key); edges.push([a, b]); }
+  });
+}
+const line = ([a, b]: [P3, P3]) => { const [x1, y1] = pt(a), [x2, y2] = pt(b); return `M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`; };
+const sketchy = ([a, b]: [P3, P3]) => {
+  const [x1, y1] = pt(a), [x2, y2] = pt(b);
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  const o1 = 4 + rand() * 3, o2 = 4 + rand() * 3, bow = rand() * Math.min(3.5, len / 30);
+  const sx = x1 - ux * o1 + rand() * 1.2, sy = y1 - uy * o1 + rand() * 1.2;
+  const ex = x2 + ux * o2 + rand() * 1.2, ey = y2 + uy * o2 + rand() * 1.2;
+  const mx = (sx + ex) / 2 - uy * bow, my = (sy + ey) / 2 + ux * bow;
+  return `M${f(sx)} ${f(sy)}Q${f(mx)} ${f(my)} ${f(ex)} ${f(ey)}`;
+};
+
+// Dimension lines: [from, to, label, label offset]
+const dims: [P3, P3, string, [number, number]][] = [
+  [[0, D + 22, 0], [W, D + 22, 0], '150', [10, 16]],
+  [[W + 22, 0, 0], [W + 22, D, 0], '90', [16, 12]],
+  [[0, -18, 0], [0, -18, H], '80', [-22, 0]],
+];
+const dim = ([a, b, label, [dx, dy]]: (typeof dims)[number]) => {
+  const [x1, y1] = pt(a), [x2, y2] = pt(b);
+  return { d: `M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`, x: f((x1 + x2) / 2 + dx), y: f((y1 + y2) / 2 + dy), label, x1: f(x1), y1: f(y1), x2: f(x2), y2: f(y2) };
+};
+
+const [mx, my] = pt([W - 28, 64, T]);
+const [nx, ny] = pt([28, T, 56]);
+const [hx, hy] = pt([28, 64, T]);
+const [lx, ly] = pt([0, D, T]);
+---
+<div class={`morph ${mode}`}>
+  <svg viewBox="36 14 410 370" role="img" aria-label={mode === 'loop'
+    ? 'A bracket that starts as a pencil sketch, becomes a CAD drawing, gets checked, then turns into a finished metal part'
+    : 'A finished metal bracket with two problems marked on it'}>
+    <defs>
+      <linearGradient id="m-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f5f7" /><stop offset="1" stop-color="#c3ccd3" /></linearGradient>
+      <linearGradient id="m-front" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9b4bc" /><stop offset="1" stop-color="#8794a0" /></linearGradient>
+      <linearGradient id="m-right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76838e" /><stop offset="1" stop-color="#56626c" /></linearGradient>
+      <radialGradient id="m-hole" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#1c2328" /><stop offset="1" stop-color="#3b464e" /></radialGradient>
+      <linearGradient id="m-shine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset="0.5" stop-color="#fff" stop-opacity="0.75" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </linearGradient>
+      <clipPath id="m-clip">{[...faces, ...gusset].map((x) => <path d={x.d} />)}</clipPath>
+    </defs>
+
+    {mode === 'loop' && (
+      <g class="sketch">
+        {edges.map((e, i) => <path d={sketchy(e)} pathLength="1" style={`--i:${i}`} />)}
+        {edges.slice(0, 9).map((e, i) => <path class="again" d={sketchy(e)} pathLength="1" style={`--i:${i + 4}`} />)}
+        {holes.map(([c, plane], i) => <path d={circle(c, plane, R + rand(), 1.15, 0.8)} pathLength="1" style={`--i:${edges.length + i}`} />)}
+        <text class="note" x="56" y="300">~150 wide</text>
+        <text class="note" x="330" y="96">weld here?</text>
+        <path class="note-line" d="M328 100 Q300 118 296 140" pathLength="1" style="--i:4" />
+      </g>
+    )}
+
+    {mode === 'loop' && (
+      <g class="cad">
+        {edges.map((e) => <path d={line(e)} pathLength="1" />)}
+        {holes.map(([c, plane]) => <path d={circle(c, plane)} pathLength="1" />)}
+        <g class="dims">
+          {dims.map(dim).map((x) => (
+            <g>
+              <path d={x.d} />
+              <circle cx={x.x1} cy={x.y1} r="1.8" /><circle cx={x.x2} cy={x.y2} r="1.8" />
+              <text x={x.x} y={x.y}>{x.label}</text>
+            </g>
+          ))}
+          <path d={`M${f(hx)} ${f(hy)}L${f(hx - 34)} ${f(hy - 44)}h-30`} />
+          <text x={f(hx - 66)} y={f(hy - 50)} text-anchor="start">4× Ø14</text>
+          <text x={f(lx + 4)} y={f(ly + 46)} text-anchor="start">t = 5 mm</text>
+        </g>
+      </g>
+    )}
+
+    <g class="metal">
+      {faces.map((x) => <path class={x.kind} d={x.d} />)}
+      {holes.map(([c, plane]) => <path class="hole" d={circle(c, plane)} />)}
+      {gusset.map((x) => <path class={x.kind} d={x.d} />)}
+      <g clip-path="url(#m-clip)"><rect class="shine" x="-160" y="0" width="140" height="400" fill="url(#m-shine)" /></g>
+    </g>
+
+    {(mode === 'loop' || marks) && (
+      <g class="check">
+        <line x1={f(mx)} y1={f(my)} x2={f(mx + 34)} y2={f(my - 46)} />
+        <g class="flag" transform={`translate(${f(mx + 34)} ${f(my - 46)})`}>
+          <circle r="11" /><text y="4.5">1</text>
+        </g>
+        {mode === 'loop' && (
+          <g class="ok" transform={`translate(${f(mx + 34)} ${f(my - 46)})`}>
+            <circle r="11" /><path d="M-4.5 0.5 L-1.2 3.8 L5 -3.5" />
+          </g>
+        )}
+        {mode === 'loop' && <text class="callout" x={f(mx + 52)} y={f(my - 42)}>Hole is 14.4, not 14</text>}
+        {mode === 'loop' && <text class="callout fixed" x={f(mx + 52)} y={f(my - 42)}>Fixed before cutting</text>}
+        {marks && (
+          <>
+            <line x1={f(nx)} y1={f(ny)} x2={f(nx - 30)} y2={f(ny - 50)} />
+            <g class="flag" transform={`translate(${f(nx - 30)} ${f(ny - 50)})`}><circle r="11" /><text y="4.5">2</text></g>
+          </>
+        )}
+      </g>
+    )}
+  </svg>
+
+  {mode === 'loop' && (
+    <div class="dock">
+      <ol class="phases" aria-hidden="true">
+        <li><span>01</span>Sketch</li>
+        <li><span>02</span>CAD</li>
+        <li><span>03</span>Checked</li>
+        <li><span>04</span>Made</li>
+      </ol>
+      <!-- Anything passed in (the upload button) lines up under the phase labels, at their width. -->
+      <div class="dock-slot"><slot /></div>
+    </div>
+  )}
+</div>
+
+<style>
+  .morph { --loop: 12s; position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* Pencil sketch */
+  .sketch path { fill: none; stroke: #4a5560; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sketch var(--loop) cubic-bezier(.4, 0, .2, 1) infinite both; animation-delay: calc(var(--i) * 70ms); }
+  .sketch .again { stroke-width: 0.7; opacity: 0.6; }
+  .note { font: italic 400 19px 'Instrument Serif', Georgia, serif; fill: #4a5560; animation: note var(--loop) infinite both; }
+  .note-line { stroke-width: 1 !important; }
+  @keyframes sketch {
+    0% { stroke-dashoffset: 1; opacity: 1; }
+    14% { stroke-dashoffset: 0; opacity: 1; }
+    30% { stroke-dashoffset: 0; opacity: 1; }
+    40% { stroke-dashoffset: 0; opacity: 0.18; }
+    55% { stroke-dashoffset: 0; opacity: 0; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes note { 0%, 10% { opacity: 0; } 16%, 30% { opacity: 1; } 38%, 100% { opacity: 0; } }
+
+  /* CAD drawing */
+  .cad > path { fill: none; stroke: var(--blue); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: cad var(--loop) cubic-bezier(.6, 0, .2, 1) infinite both; }
+  @keyframes cad {
+    0%, 24% { stroke-dashoffset: 1; opacity: 1; }
+    34% { stroke-dashoffset: 0; opacity: 1; }
+    56% { stroke-dashoffset: 0; opacity: 1; }
+    64%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  .dims { animation: dims var(--loop) infinite both; }
+  .dims path { fill: none; stroke: var(--blue); stroke-width: 0.8; stroke-dasharray: 4 3; }
+  .dims circle { fill: var(--blue); }
+  .dims text { font: 600 12px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace; fill: var(--blue-dark); text-anchor: middle; }
+  @keyframes dims { 0%, 30% { opacity: 0; } 36%, 56% { opacity: 1; } 62%, 100% { opacity: 0; } }
+
+  /* Finished metal */
+  .metal path { stroke: #2f3a42; stroke-width: 0.8; stroke-linejoin: round; }
+  .metal .top { fill: url(#m-top); }
+  .metal .front { fill: url(#m-front); }
+  .metal .right { fill: url(#m-right); }
+  .metal .hole { fill: url(#m-hole); stroke: #1c2328; }
+  .shine { mix-blend-mode: soft-light; }
+  .loop .metal { animation: metal var(--loop) infinite both; }
+  .loop .shine { animation: shine var(--loop) ease-in-out infinite both; }
+  .still .shine { display: none; }
+  @keyframes metal { 0%, 54% { opacity: 0; transform: translateY(6px); } 64% { opacity: 1; transform: none; } 93% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes shine { 0%, 64% { transform: translateX(0); } 80%, 100% { transform: translateX(620px); } }
+
+  /* Scan check */
+  .check line { stroke: var(--orange); stroke-width: 1.6; }
+  .flag circle { fill: var(--orange); }
+  .flag text { font: 700 12px/1 'Inter Variable', sans-serif; fill: var(--ink); text-anchor: middle; }
+  .ok circle { fill: var(--blue); }
+  .ok path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .callout { font: 600 12.5px 'Inter Variable', sans-serif; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .loop .check { animation: check var(--loop) infinite both; }
+  .loop .flag, .loop .callout:not(.fixed) { animation: flag var(--loop) infinite both; }
+  .loop .ok, .loop .fixed { animation: ok var(--loop) infinite both; }
+  @keyframes check { 0%, 36% { opacity: 0; } 40%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes flag { 0%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes ok { 0%, 46% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+  /* Phase labels under the drawing */
+  .dock { display: grid; width: fit-content; max-width: 100%; margin: 12px auto 0; }
+  /* Zero intrinsic width, so the labels alone decide how wide the dock is. */
+  .dock-slot { width: 0; min-width: 100%; }
+  .dock-slot:empty { display: none; }
+  .phases { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+  .phases li { --off: #fff; --on: var(--ink); --off-text: var(--soft); --on-text: #fff; display: flex; align-items: center; gap: 6px; padding: 5px 11px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--soft); font-size: 13px; font-weight: 550; animation: var(--loop) step-end infinite both; }
+  .phases span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sky); color: var(--blue-dark); font: 650 10.5px/1 ui-monospace, Consolas, monospace; }
+  .phases li:nth-child(1) { animation-name: p1; }
+  .phases li:nth-child(2) { animation-name: p2; }
+  .phases li:nth-child(3) { animation-name: p3; }
+  .phases li:nth-child(4) { animation-name: p4; }
+  @keyframes p1 { 0% { background: var(--on); color: var(--on-text); border-color: var(--on); } 27%, 100% { background: var(--off); color: var(--off-text); border-color: var(--line); } }
+  @keyframes p2 { 0% { background: var(--off); color: var(--off-text); border-color: var(--line); } 27% { background: var(--on); color: var(--on-text); border-color: var(--on); } 45%, 100% { background: var(--off); color: var(--off-text); border-color: var(--line); } }
+  @keyframes p3 { 0% { background: var(--off); color: var(--off-text); border-color: var(--line); } 45% { background: var(--on); color: var(--on-text); border-color: var(--on); } 57%, 100% { background: var(--off); color: var(--off-text); border-color: var(--line); } }
+  @keyframes p4 { 0% { background: var(--off); color: var(--off-text); border-color: var(--line); } 57% { background: var(--on); color: var(--on-text); border-color: var(--on); } 97%, 100% { background: var(--off); color: var(--off-text); border-color: var(--line); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .morph *, .morph { animation: none !important; }
+    .sketch, .cad, .check .ok, .check .fixed { display: none; }
+    .metal { opacity: 1; }
+  }
+</style>

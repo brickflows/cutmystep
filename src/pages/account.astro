@@ -2,25 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Account from '../app/Account';
 ---
-<Base title="Your parts | CutMySTEP" noindex>
-  <div class="account"><Account client:only="preact"><p slot="fallback">Loading…</p></Account></div>
+<Base title="Sign in | CutMySTEP" noindex backdrop="drone">
+  <div class="account"><Account client:only="preact"><p slot="fallback" class="loading">Loading…</p></Account></div>
 </Base>
 
 <style is:global>
-  .account { padding-top: 40px; }
-  .account h1 { font-size: 30px; }
-  .account .sign-in { max-width: 380px; }
-  .account .sign-in > p { margin: 8px 0 20px; }
+  /* The card sits in the middle of the screen, under the header. */
+  .account { min-height: calc(100svh - 86px); display: grid; place-items: center; padding-block: 24px 64px; }
+  .account .loading { color: rgba(255, 255, 255, 0.85); }
+  .account .panel { width: 100%; }
+  .account .sign-in { max-width: 360px; }
+  .account .sign-in h1 { font-size: 28px; text-align: center; margin-bottom: 18px; }
   .account .sign-in .btn { width: 100%; }
-  .account .title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
-  .parts { border-bottom: 1px solid var(--line); background: #fff; }
-  .parts li { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); }
-  .parts li > div { display: grid; }
-  .parts strong { font-weight: 550; overflow-wrap: anywhere; }
-  .parts span { font-size: 14px; color: var(--soft); }
-  .parts .state { text-align: right; flex: none; align-content: start; }
-  .parts .act { color: var(--error); }
-  .account .notice { margin-bottom: 20px; }
-  .parts .state .btn { min-height: 40px; margin-top: 6px; padding-inline: 16px; font-size: 15px; }
-  .account .who { margin-top: 24px; font-size: 14px; }
 </style>
