@@ -17,7 +17,7 @@ export function NewRequest() {
       <p class="fine">Your file is checked on your device first. We don't see it until you send it, and nothing is made until you accept a price.</p>
       <ul class="ideas" aria-label="Or start with">
         <li><button data-upload="sample"><span class="ic violet"><Icon name="spark" size={14} /></span>Try it with our sample part</button></li>
-        <li><a href="/app/fix"><span class="ic orange"><Icon name="wrench" size={14} /></span>Fix my CAD file</a></li>
+        <li><a href="/app/fix"><span class="ic yellow"><Icon name="wrench" size={14} /></span>Fix my CAD file</a></li>
         <li><a href="/app/cad"><span class="ic blue"><Icon name="pencil" size={14} /></span>Design it from my sketch or photo</a></li>
         <li><a href="/app/production"><span class="ic green"><Icon name="factory" size={14} /></span>Plan a batch or moulding run</a></li>
         <li><button onClick={openHelp}><span class="ic pink"><Icon name="chat" size={14} /></span>Ask an engineer first</button></li>

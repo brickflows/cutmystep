@@ -12,8 +12,13 @@
   --sky-bright: #7dd3fc;
   --sky: #e6f4fc;
   --line: #cfe3f0;
-  --orange: #ff7a1a;
-  --peach: #fff0e4;
+  /* Zip-folder yellow. Too light for words or thin lines on white: use --amber for words and --yellow-line for lines. */
+  --yellow: #ffc83d;
+  --yellow-line: #e3a008;
+  --cream: #fff6d9;
+  --amber: #7a5300;
+  /* The logo mark's corner, until the new logo is ready. */
+  --logo: #ff7a1a;
   --error: #b23c00;
   --column: 640px;
   --display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
@@ -82,7 +87,7 @@ label.check span, .stack label.check span { color: inherit; font-weight: 400; }
 .or { text-align: center; font-size: 14px; }
 .error { color: var(--error); font-weight: 500; }
 .error:empty { display: none; }
-.notice { background: var(--peach); color: var(--ink); padding: 14px 16px; border-radius: 10px; }
+.notice { background: var(--cream); color: var(--ink); padding: 14px 16px; border-radius: 10px; }
 
 /* Blueprint backdrops: one of our drawings behind the page, with a fine grain over it so it reads crisp.
    The grain is drawn by the browser, so it stays sharp on any screen and costs no download.
@@ -150,5 +155,5 @@ body.blueprint.reading { --veil: 0.64; }
 .mark {
   display: grid; place-items: center; flex: none;
   width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--orange); color: var(--ink); font: 650 13px/1 'Inter Variable', Inter, sans-serif;
+  background: var(--yellow); color: var(--ink); font: 650 13px/1 'Inter Variable', Inter, sans-serif;
 }

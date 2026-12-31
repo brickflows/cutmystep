@@ -19,3 +19,6 @@ export function readPhone(text: string): string | null {
 /** A wa.me link: digits only, country code first. With text, WhatsApp opens with that message typed in, ready to send. */
 export const whatsappLink = (phone: string, text?: string) =>
   `https://wa.me/${phone.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+/** A Nigerian number spaced out for reading: "+234 704 068 4933". */
+export const showPhone = (phone: string) => phone.replace(/^\+?(234)(\d{3})(\d{3})(\d{4})$/, '+$1 $2 $3 $4');

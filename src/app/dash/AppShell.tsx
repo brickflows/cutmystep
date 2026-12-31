@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { User } from '@supabase/supabase-js';
 import { site } from '../../config';
+import { showPhone } from '../../lib/contact';
 import { isDemo } from '../../lib/demo';
 import { confirmPayment, getProfile, group, isTeam, listOrders, saveProfile, title, type Order, type Profile } from '../../lib/orders';
 import { supabase } from '../../lib/supabase';
@@ -404,7 +405,8 @@ export default function AppShell({ view: start }: { view: View }) {
         </div>
         <ul class="help-list">
           {site.bookingUrl && <li><a href={site.bookingUrl} target="_blank" rel="noopener"><span class="ic"><Icon name="calendar" /></span><span><strong>Book a call</strong><small>A short call with an engineer</small></span><Icon name="arrow" size={14} /></a></li>}
-          {site.whatsapp && <li><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><span class="ic"><Icon name="chat" /></span><span><strong>WhatsApp</strong><small>Message us any time</small></span><Icon name="arrow" size={14} /></a></li>}
+          {site.whatsapp && <li><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener"><span class="ic"><Icon name="chat" /></span><span><strong>WhatsApp</strong><small>{showPhone(site.whatsapp)}, messages only</small></span><Icon name="arrow" size={14} /></a></li>}
+          {site.phone && <li><a href={`tel:${site.phone}`}><span class="ic"><Icon name="phone" /></span><span><strong>Call us</strong><small>{showPhone(site.phone)}</small></span><Icon name="arrow" size={14} /></a></li>}
           {site.email && <li><a href={`mailto:${site.email}`}><span class="ic"><Icon name="send" /></span><span><strong>Email</strong><small>{site.email}</small></span><Icon name="arrow" size={14} /></a></li>}
           <li><a href={teamMode ? '/app/team' : '/app/orders'} onClick={() => help.current!.close()}><span class="ic"><Icon name="chat" /></span><span><strong>Message us on an order</strong><small>Open any order and write to us there</small></span><Icon name="right" size={14} /></a></li>
           <li><a href="/#faq"><span class="ic"><Icon name="help" /></span><span><strong>Common questions</strong><small>Answers to what people ask most</small></span><Icon name="right" size={14} /></a></li>

@@ -31,8 +31,8 @@ Set in the Supabase dashboard, not in this repo:
 - **Email codes:** under Authentication > Emails, paste `supabase/templates/code.html` into both the
   "Confirm signup" and "Magic link" templates. Without this, customers get a link and no code.
   Add your own SMTP sender before launch, because the built-in one only sends a few emails an hour.
-- **Addresses:** under Authentication > URL Configuration, add `http://localhost:4321/**`, and your live site
-  address with `/**` on the end.
+- **Addresses:** under Authentication > URL Configuration, set the site URL to `https://zipfabrication.com`, and add
+  `https://zipfabrication.com/**`, `https://www.zipfabrication.com/**` and `http://localhost:4321/**` as redirect URLs.
 - **Google:** the client ID and secret, under Authentication > Providers.
 - **Phone codes:** off for now. Add an SMS provider, then set `signIn.phone` to `true` in `src/config.ts`.
 
@@ -189,8 +189,8 @@ parts for their trade, anywhere in Nigeria.
 - **Photos**: put them in `public/industries/` and list them under the industry's `photos`. Until then the pages
   show none (`npm run dev` shows where they go). `made: true` labels them as parts we've made; otherwise they're
   labelled as examples.
-- **Google**: `/sitemap.xml` lists every public page and `/robots.txt` points to it, once `url` is set in
-  `src/config.ts`. Then add the site to Google Search Console and submit the sitemap. Each industry page also tells
+- **Google**: `/sitemap.xml` lists every public page and `/robots.txt` points to it. Add the site to Google
+  Search Console and submit the sitemap. Each industry page also tells
   Google what it is (a service in Nigeria, its questions and answers, and where it sits in the site).
 
 ## How the scanner works

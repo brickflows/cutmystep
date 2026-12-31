@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readContact } from '../src/lib/contact';
+import { readContact, showPhone } from '../src/lib/contact';
 import { safeName } from '../src/lib/request';
 
 it.each([
@@ -22,4 +22,10 @@ it.each([
   ['noextension', 'noextension'],
 ])('stores %j under a safe name', (name, expected) => {
   expect(safeName(name)).toBe(expected);
+});
+
+it('spaces out Nigerian numbers and leaves others alone', () => {
+  expect(showPhone('+2347040684933')).toBe('+234 704 068 4933');
+  expect(showPhone('2347025580005')).toBe('+234 702 558 0005');
+  expect(showPhone('+442079460000')).toBe('+442079460000');
 });

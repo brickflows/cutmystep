@@ -4,17 +4,19 @@ export const site = {
   title: 'Zip Fabrication: custom parts made in Lagos, delivered across Nigeria',
   description: 'Upload your STEP file, a drawing or a photo. We spot what looks wrong before any metal is cut, then make your part in Lagos and deliver it anywhere in Nigeria.',
 
-  /** TODO(Mike): WhatsApp number, country code first, digits only. */
-  whatsapp: '',
-  /** TODO(Mike): public email address. */
-  email: '',
+  /** WhatsApp number, country code first, digits only. For messages: nobody answers calls on it. */
+  whatsapp: '2347025580005',
+  /** The number for phone calls. */
+  phone: '+2347040684933',
+  /** Public email address. */
+  email: 'micheal@zipfabrication.com',
   /**
    * TODO(Mike): your cal.com booking link, e.g. https://cal.com/your-name/30min. The "Book a call" buttons
    * (moulding, batch runs and other processes) open it in a new tab. Empty shows "Booking opens soon".
    */
   bookingUrl: '',
-  /** TODO(Mike): full address of the live site, starting https://. Turns on link previews. */
-  url: '',
+  /** Full address of the live site, starting https://. Used for the sitemap, canonical links and link previews. */
+  url: 'https://zipfabrication.com',
   /** The registered business name. Shown in the footer and on the terms and privacy pages. */
   legalName: 'Zip Fabrication Services',
 
