@@ -169,7 +169,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   );
 }
 
-/** The CutMySTEP mark: a black tile with an orange corner, like a bent flange. */
+/** The Zip Fabrication mark: a black tile with an orange corner, like a bent flange. */
 export function Mark() {
   return <span class="mark-tile" aria-hidden="true" />;
 }

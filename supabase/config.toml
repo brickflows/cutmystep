@@ -1,5 +1,5 @@
 # Used by the Supabase CLI for local development, and by `supabase config push`.
-project_id = "cutmystep"
+project_id = "zip-fabrication"
 
 [db]
 major_version = 17
@@ -18,11 +18,11 @@ otp_expiry = 600
 
 # New customers get the "confirmation" email, returning ones get "magic_link". Both just show the code.
 [auth.email.template.confirmation]
-subject = "Your CutMySTEP code"
+subject = "Your Zip Fabrication code"
 content_path = "./supabase/templates/code.html"
 
 [auth.email.template.magic_link]
-subject = "Your CutMySTEP code"
+subject = "Your Zip Fabrication code"
 content_path = "./supabase/templates/code.html"
 
 [auth.external.google]

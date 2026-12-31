@@ -10,7 +10,7 @@ const MARKS = [
   { key: 'help', title: 'Stuck? Ask us', text: 'Book a call with an engineer, or message us. You can also start this tour again from here.' },
 ];
 
-/** First visit: what CutMySTEP is, then a quick look around the menu. */
+/** First visit: what Zip Fabrication is, then a quick look around the menu. */
 export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
   const [slide, setSlide] = useState(0);
   const [mark, setMark] = useState(-1);
@@ -83,7 +83,7 @@ export function Tour({ name, onDone }: { name: string; onDone: () => void }) {
   return (
     <dialog class="welcome" ref={dialog} aria-labelledby="welcome-title" onCancel={(e) => { e.preventDefault(); onDone(); }}>
       <div class="top">
-        <p class="kicker">{slide === 0 ? 'Welcome to CutMySTEP' : 'What you can do here'}</p>
+        <p class="kicker">{slide === 0 ? 'Welcome to Zip Fabrication' : 'What you can do here'}</p>
         <h2 id="welcome-title">{slide === 0 ? `${name ? `Hi ${name}. ` : ''}Let's make something.` : 'Four ways to start'}</h2>
         <p>{slide === 0 ? 'We take you from a CAD file, a sketch or an idea to a finished part in your hands.' : 'You can do all of them from this dashboard.'}</p>
         <span class="top-caption">Heavy-lift drone, drawn by our team</span>

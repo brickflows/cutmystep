@@ -57,7 +57,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   <body class={bodyClass}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="column wide"><div class="bar">
-      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>CutMy<b>STEP</b></span></a>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>Zip <b>Fabrication</b></span></a>
       <nav aria-label="Main">
         <a href="/#make">Services</a>
         <a href="/industries" class="hide-sm">Industries</a>
@@ -127,7 +127,14 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   footer p { display: flex; flex-wrap: wrap; gap: 6px 20px; }
   footer a { color: var(--soft); text-decoration: none; padding: 4px 0; }
   footer a:hover { color: var(--blue); }
-  @media (max-width: 480px) { .bar nav { gap: 14px; font-size: 14px; } }
+  @media (max-width: 480px) {
+    .bar { gap: 12px; }
+    .bar nav { gap: 12px; font-size: 14px; }
+    .bar nav .btn { padding-inline: 12px; font-size: 14px; white-space: nowrap; }
+    .logo { gap: 7px; font-size: 17px; }
+  }
+  /* The smallest phones: the big upload button is just below, so the header one can go. */
+  @media (max-width: 350px) { .bar nav .btn { display: none; } }
 
   /* On the blueprint the logo and menu sit in a rounded white bar, so they read clearly over the drawing. */
   :global(body.blueprint) header { padding-block: 16px; }

@@ -40,7 +40,7 @@ export function partLines(order: Part): string[] {
 export function jobMessage(order: Part, maker: Pick<Maker, 'name' | 'contact'>, job: Pick<Job, 'maker_cost_ngn' | 'maker_due' | 'notes'>, link: string | null): string {
   const ask = !job.maker_cost_ngn;
   const lines = [
-    `Hello ${maker.contact || maker.name}, this is CutMySTEP.`,
+    `Hello ${maker.contact || maker.name}, this is Zip Fabrication.`,
     ask ? 'Can you make this part? Please send your price and how soon it can be ready.' : 'Please make this part for us.',
     '',
     `Job ${reference(order.id)}`,
@@ -73,7 +73,7 @@ export function customerMessage(order: Pick<Order, 'id' | 'kind' | 'status' | 'a
   const path = steps(order.kind);
   const pct = Math.round(((path.findIndex((s) => s.status === order.status) + 1) / path.length) * 100);
   const lines = [
-    `Hello${name ? ` ${name}` : ''}, an update on your CutMySTEP order: ${title(order)}.`,
+    `Hello${name ? ` ${name}` : ''}, an update on your Zip Fabrication order: ${title(order)}.`,
     where(order),
     ...(order.status !== 'cancelled' && order.status !== 'done' ? [`Progress: ${pct}%`] : []),
     ...(order.due_date && order.status !== 'done' && order.status !== 'cancelled' ? [`Ready by: ${dueDay(order.due_date)}`] : []),

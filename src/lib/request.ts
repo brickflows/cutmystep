@@ -216,7 +216,7 @@ async function sendWithoutFile(client: SupabaseClient, userId: string, id: strin
 // Signing in with Google leaves the page, so the draft waits in the browser until the customer is back.
 function store<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('cutmystep', 1);
+    const open = indexedDB.open('zip-fabrication', 1);
     open.onupgradeneeded = () => open.result.createObjectStore('draft');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {

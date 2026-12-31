@@ -272,7 +272,7 @@ export default function Uploader({ label = 'Upload your STEP', prompt = 'or drop
                 {(draft.kind === 'make' || draft.kind === 'talk') && <StateField id="state" value={draft.state} onChange={(state) => change({ state })} />}
                 <PhoneField id="phone" value={draft} onChange={change} />
                 {error && <p class="error" role="alert">{error}</p>}
-                <button class="btn">Send to CutMySTEP</button>
+                <button class="btn">Send to Zip Fabrication</button>
               </form>
             )}
 

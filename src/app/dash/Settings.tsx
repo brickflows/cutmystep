@@ -64,7 +64,7 @@ export function Settings() {
             <header class="card-head"><Icon name="gear" /><h2>Account</h2></header>
             <div class="action-list">
               {!teamMode && <button onClick={startTour}><Icon name="play" size={14} /><span><strong>Show me around again</strong><small>The two-minute tour</small></span></button>}
-              <a href="/"><Icon name="home" size={14} /><span><strong>CutMySTEP website</strong><small>Services, questions and more</small></span></a>
+              <a href="/"><Icon name="home" size={14} /><span><strong>Zip Fabrication website</strong><small>Services, questions and more</small></span></a>
               <button onClick={() => (isDemo() ? location.assign('/app?demo=off') : void supabase?.auth.signOut())}><Icon name="out" size={14} /><span><strong>Sign out</strong><small>{me.email}</small></span></button>
             </div>
           </section>

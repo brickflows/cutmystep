@@ -1,4 +1,4 @@
-# CutMySTEP
+# Zip Fabrication
 
 On-demand parts, made by independent fabricators in Lagos and delivered anywhere in Nigeria. Customers upload a CAD file, see how many problems it
 has, and either fix it themselves or pay us to fix it. They can also ask us to design a part from a sketch, or talk

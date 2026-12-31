@@ -1,7 +1,7 @@
 /** Business details. Empty values are still to be decided, and the site works without them. */
 export const site = {
-  name: 'CutMySTEP',
-  title: 'CutMySTEP: custom parts made in Lagos, delivered across Nigeria',
+  name: 'Zip Fabrication',
+  title: 'Zip Fabrication: custom parts made in Lagos, delivered across Nigeria',
   description: 'Upload your STEP file, a drawing or a photo. We spot what looks wrong before any metal is cut, then make your part in Lagos and deliver it anywhere in Nigeria.',
 
   /** TODO(Mike): WhatsApp number, country code first, digits only. */

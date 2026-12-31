@@ -341,7 +341,7 @@ function Thread({ order, messages, mine, attach, onSent }: {
             const own = mine ? !m.from_team : m.from_team;
             return (
               <div key={m.id} class={`msg${own ? ' mine' : ''}${m.file_path ? ' has-media' : ''}`}>
-                {!own && <b>{m.from_team ? 'CutMySTEP' : 'Customer'}</b>}
+                {!own && <b>{m.from_team ? 'Zip Fabrication' : 'Customer'}</b>}
                 {m.file_path && <Media path={m.file_path} name={m.file_name ?? ''} />}
                 <p>{m.body}</p>
                 <time dateTime={m.created_at}>{when(m.created_at)}</time>

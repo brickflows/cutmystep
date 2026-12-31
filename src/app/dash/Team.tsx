@@ -36,7 +36,7 @@ export function Team() {
     }, () => {});
   }, [orders]);
 
-  if (!team) return <div class="page"><section class="card"><Empty title="This page is for the CutMySTEP team" /></section></div>;
+  if (!team) return <div class="page"><section class="card"><Empty title="This page is for the Zip Fabrication team" /></section></div>;
 
   const pickMode = (m: Mode) => {
     setMode(m);

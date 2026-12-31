@@ -293,7 +293,7 @@ export default function AppShell({ view: start }: { view: View }) {
           <div class="brand-row">
             <a class="brand" href={teamMode ? '/app/team' : '/app'}>
               <Mark />
-              <span><strong>CutMySTEP</strong><small>{teamMode ? 'Team view' : 'Customer area'}</small></span>
+              <span><strong>Zip Fabrication</strong><small>{teamMode ? 'Team view' : 'Customer area'}</small></span>
             </a>
             <button class="icon-btn sm close" aria-label="Close the menu" onClick={() => setMenu(false)}><Icon name="x" size={14} /></button>
           </div>
@@ -351,7 +351,7 @@ export default function AppShell({ view: start }: { view: View }) {
                 <div class="account-menu" role="menu">
                   <a class="item" role="menuitem" href="/app/settings"><Icon name="user" />Your details</a>
                   {!teamMode && <button class="item" role="menuitem" onClick={() => { setAccount(false); state!.startTour(); }}><Icon name="play" />Show me around</button>}
-                  <a class="item" role="menuitem" href="/"><Icon name="home" />CutMySTEP website</a>
+                  <a class="item" role="menuitem" href="/"><Icon name="home" />Zip Fabrication website</a>
                   <button class="item" role="menuitem" onClick={signOut}><Icon name="out" />Sign out</button>
                 </div>
               )}

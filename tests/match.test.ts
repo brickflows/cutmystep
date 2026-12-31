@@ -111,7 +111,7 @@ describe('WhatsApp messages', () => {
   it('asks a maker for a price first, then sends the job, and never gives them the customer', () => {
     const who = { name: 'Sample Laser', contact: 'Musa' };
     const ask = jobMessage(order, who, { maker_cost_ngn: null, maker_due: null, notes: '' }, 'https://files.example/x');
-    expect(ask).toContain('Hello Musa, this is CutMySTEP.');
+    expect(ask).toContain('Hello Musa, this is Zip Fabrication.');
     expect(ask).toContain('Can you make this part? Please send your price');
     expect(ask).toContain('The file (the link works for 7 days): https://files.example/x');
     const job = jobMessage(order, who, { maker_cost_ngn: 42000, maker_due: '2026-12-28', notes: 'Deburr the edges.' }, null);
@@ -126,7 +126,7 @@ describe('WhatsApp messages', () => {
   it('tells a customer where their order is, how far along, and when it will be ready', () => {
     const text = customerMessage(order, 'Ada', 'https://cutmystep.example');
     expect(text.split('\n')).toEqual([
-      'Hello Ada, an update on your CutMySTEP order: motor-bracket.step.',
+      'Hello Ada, an update on your Zip Fabrication order: motor-bracket.step.',
       'Your part is being made now.',
       'Progress: 80%',
       'Ready by: Tue, 29 Dec',

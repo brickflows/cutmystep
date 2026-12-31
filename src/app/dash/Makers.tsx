@@ -26,7 +26,7 @@ export function Makers() {
     void load();
   }, []);
 
-  if (!team) return <div class="page"><section class="card"><Empty title="This page is for the CutMySTEP team" /></section></div>;
+  if (!team) return <div class="page"><section class="card"><Empty title="This page is for the Zip Fabrication team" /></section></div>;
   if (makers === undefined) return <Spinner label="Loading the makers" />;
 
   const busy = busyMakers(jobs, orders ?? []);
