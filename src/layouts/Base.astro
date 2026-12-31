@@ -100,6 +100,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
           {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
         </p>
       )}
+      <p class="copyright">© {new Date().getFullYear()} {site.legalName || site.name}</p>
     </footer>
   </body>
 </html>
@@ -125,6 +126,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 40px; padding-block: 28px 44px; border-top: 1px solid var(--line); font-size: 14px; }
   footer nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
   footer p { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  footer .copyright { flex-basis: 100%; color: var(--soft); }
   footer a { color: var(--soft); text-decoration: none; padding: 4px 0; }
   footer a:hover { color: var(--blue); }
   @media (max-width: 480px) {
@@ -146,6 +148,7 @@ const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
   :global(body.blueprint) .bar nav { padding-right: 10px; }
   :global(body.blueprint) .bar nav a:not(.btn) { color: var(--ink); }
   :global(body.blueprint) footer { border-top-color: rgba(255, 255, 255, 0.16); }
+  :global(body.blueprint) footer .copyright { color: rgba(255, 255, 255, 0.75); }
   :global(body.blueprint) footer a { color: rgba(255, 255, 255, 0.75); }
   :global(body.blueprint) footer a:hover { color: #fff; }
 </style>

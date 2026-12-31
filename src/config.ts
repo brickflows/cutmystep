@@ -15,8 +15,8 @@ export const site = {
   bookingUrl: '',
   /** TODO(Mike): full address of the live site, starting https://. Turns on link previews. */
   url: '',
-  /** TODO(Mike): your registered business name, as on the CAC certificate, once you have one. Shown on the terms and privacy pages. */
-  legalName: '',
+  /** The registered business name. Shown in the footer and on the terms and privacy pages. */
+  legalName: 'Zip Fabrication Services',
 
   /** Our Supabase project. Both values are public by design: the database rules are what protect the data. */
   supabase: {
