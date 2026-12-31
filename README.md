@@ -62,8 +62,18 @@ On an order, the Team box sets the status and price, adds a note the customer se
 Friday"), and sends a file to the customer: fixed models, drawings and designs. Customers can't change any of it.
 
 The statuses are `new` (to price), `priced` (waiting for payment), `paid`, `making`, `done` and `cancelled`.
-Customers can cancel their own request while it is `new` or `priced`. There is no alert when a request arrives:
-check the team view.
+Customers can cancel their own request while it is `new` or `priced`.
+
+**To do** is what `/app/team` opens on: every open order with what it needs next (ask makers for a price, choose one,
+send the customer their price, send the job, give a date), and anything late first. The rules are in
+`src/lib/todo.ts`. **Board** and **List** show the same orders by status.
+
+## Alerts
+
+The team gets an email when a request arrives, when a customer pays, and when a customer writes on an order (once for
+a run of messages). The database queues them in `alerts` and calls `supabase/functions/alerts`, which sends them with
+Resend to the address in its `index.ts`. It needs **`RESEND_API_KEY`** under Edge Functions > Secrets in Supabase: a
+key with "Sending access" only. Without it nothing is lost for 3 days; what's waiting goes out with the next alert.
 
 ## Makers, jobs and updates (team only)
 
@@ -79,9 +89,13 @@ Needs the makers migration (`supabase/migrations/20261227191811_makers.sql`), ap
   +6 per star (2.5 stars if not rated yet), −8 per job they already have on (up to −40), −10 for each thing we don't
   know about them. Change `WEIGHTS` in `match.ts` as you learn who delivers. The team can choose anyone, even one
   ruled out.
-- **The job**: what we pay the maker, delivery (₦5,000 to ₦50,000 by size), the maker's deadline and notes. It shows
+- **Prices from makers**: "Ask for a price" opens WhatsApp with the question typed in and adds that maker to the list.
+  Ask as many as you like, type in each answer (price and days), and the cheapest and fastest are marked. "Use this
+  price" puts that maker, their price and their days on the job. For a price you got by phone, use "Type in a price".
+- **The job**: what we pay the maker, delivery (₦5,000 to ₦50,000 by size), the days they need, their deadline and
+  notes. With no deadline typed in, sending the job sets it: today plus the days they need. It shows
   what we keep from the customer's price, and the Team box can work out a price from a markup.
-- **WhatsApp, for now by hand**: "Ask LAG-01 for a price" or "Send the job to LAG-01" opens WhatsApp with the job typed
+- **WhatsApp, for now by hand**: "Send the job to LAG-01" opens WhatsApp with the job typed
   in (the part, price, deadline and a file link that works for 7 days), and "WhatsApp them an update" does the same
   for the customer (status, progress, ready-by date, link to the order). Check it and press send. The words are in
   `src/lib/whatsapp.ts`. A maker never gets the customer's name or number: we handle delivery.

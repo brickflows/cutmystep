@@ -77,7 +77,7 @@ describe('needOf and busyMakers', () => {
   });
 
   it('counts only paid and in-progress jobs', () => {
-    const job = (request_id: string, maker_id: string): Job => ({ request_id, maker_id, maker_cost_ngn: null, delivery_ngn: null, maker_due: null, sent_at: null, notes: '' });
+    const job = (request_id: string, maker_id: string): Job => ({ request_id, maker_id, maker_cost_ngn: null, delivery_ngn: null, maker_days: null, maker_due: null, sent_at: null, notes: '' });
     const busy = busyMakers([job('a', 'm1'), job('b', 'm1'), job('c', 'm1'), job('d', 'm2')], [
       { id: 'a', status: 'paid' }, { id: 'b', status: 'making' }, { id: 'c', status: 'done' }, { id: 'd', status: 'priced' },
     ]);

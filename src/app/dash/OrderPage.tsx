@@ -9,6 +9,7 @@ import { readPhone, whatsappLink } from '../../lib/contact';
 import { getJob, listMakers, postUpdate, schedule, type Job, type Maker } from '../../lib/makers';
 import { SCANNABLE } from '../../lib/scan/run';
 import { problems, summarize } from '../../lib/scan/summary';
+import { countDays } from '../../lib/todo';
 import { customerMessage, dueDay } from '../../lib/whatsapp';
 import { JobCard, money } from './JobCard';
 import { ModelView } from './ModelView';
@@ -454,6 +455,13 @@ function TeamPanel({ order, job, onSaved }: { order: Order; job: Job | null; onS
     }
   }
 
+  // A price on a new request is one to send: the customer can only pay once it's marked Priced.
+  function changePrice(text: string) {
+    setAmount(text);
+    if (order.status === 'new' && (status === 'new' || status === 'priced')) setStatus(money(text) ? 'priced' : 'new');
+  }
+  const wait = job?.maker_days ? `Ready about ${countDays(job.maker_days)} after payment, plus delivery.` : '';
+
   const p = contact?.profile;
   // The number given with this order comes first: it may be someone else's, for this delivery.
   const given = order.report.contact;
@@ -470,7 +478,7 @@ function TeamPanel({ order, job, onSaved }: { order: Order; job: Job | null; onS
           {STATUSES.map(([s, label]) => <option key={s} value={s}>{label}</option>)}
         </select>
         <label for="t-amount">Price in naira <span>{status === 'priced' ? 'Needed' : 'Optional'}{physical(order) ? ', with delivery' : ''}</span></label>
-        <input id="t-amount" inputMode="numeric" placeholder="e.g. 25000" value={amount} onInput={(e) => setAmount(e.currentTarget.value)} />
+        <input id="t-amount" inputMode="numeric" placeholder="e.g. 25000" value={amount} onInput={(e) => changePrice(e.currentTarget.value)} />
         {costs > 0 && (
           <div class="price-help">
             <p>
@@ -484,7 +492,7 @@ function TeamPanel({ order, job, onSaved }: { order: Order; job: Job | null; onS
                 onInput={(e) => { setMarkup(e.currentTarget.value); localStorage.setItem('cms-markup', e.currentTarget.value); }}
               />
               <span>% on top{suggested ? `: ${naira(suggested)}` : ''}</span>
-              {suggested && suggested !== price && <button type="button" class="link" onClick={() => setAmount(String(suggested))}>Use it</button>}
+              {suggested && suggested !== price && <button type="button" class="link" onClick={() => changePrice(String(suggested))}>Use it</button>}
             </p>
           </div>
         )}
@@ -493,6 +501,9 @@ function TeamPanel({ order, job, onSaved }: { order: Order; job: Job | null; onS
         {job?.maker_due && <p class="small">The maker's deadline is {dueDay(job.maker_due)}. Leave time for delivery.</p>}
         <label for="t-note">Note to the customer <span>What the price includes</span></label>
         <textarea id="t-note" rows={3} maxLength={2000} value={note} onInput={(e) => setNote(e.currentTarget.value)} />
+        {wait && (status === 'new' || status === 'priced') && !note.includes(wait) && (
+          <p class="small">The maker needs {countDays(job!.maker_days!)}. <button type="button" class="link" onClick={() => setNote([note.trim(), wait].filter(Boolean).join(' '))}>Add it to the note</button></p>
+        )}
         <button class="btn" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
         {saved && whatsapp && (
           <p class="told">Saved. <a href={update()} target="_blank" rel="noopener">Tell them on WhatsApp too</a></p>

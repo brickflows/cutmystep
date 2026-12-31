@@ -33,3 +33,7 @@ secret = "env(GOOGLE_CLIENT_SECRET)"
 # Paystack calls this without a Supabase login, so the function does its own checks.
 [functions.paystack]
 verify_jwt = false
+
+# The database calls this without a login. It only sends what is waiting in the alerts queue.
+[functions.alerts]
+verify_jwt = false

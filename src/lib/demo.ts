@@ -2,7 +2,7 @@
  * Sample data for looking at the dashboard on your own computer, without signing in: open
  * http://localhost:4321/app?demo (and ?demo=off to stop). It only works in `npm run dev`, never on the live site.
  */
-import type { Job, Maker, NewMaker } from './makers';
+import type { Job, Maker, NewMaker, Quote } from './makers';
 import type { StatusEvent, FileItem, Message, Order, Profile } from './orders';
 
 export function isDemo(): boolean {
@@ -21,6 +21,8 @@ const ORDERS: Order[] = [
   { ...base, id: 'd4', kind: 'make', file_name: 'robot-chassis-plate.dxf', quantity: 2, status: 'done', amount_ngn: 22000, created_at: ago(12) },
   { ...base, id: 'd5', kind: 'talk', file_name: null, file_path: null, status: 'new', created_at: ago(6), note: '5,000 moulded bottle caps', brief: { process: 'Plastic injection moulding' } },
   { ...base, id: 'd6', user_id: 'other', kind: 'make', file_name: 'gate-hinge.step', quantity: 10, status: 'paid', amount_ngn: 64000, created_at: ago(2) },
+  { ...base, id: 'd7', user_id: 'other', kind: 'make', file_name: 'control-box.step', quantity: 6, status: 'new', created_at: ago(0.5), report: { spec: { process: 'Cutting and bending', material: 'Mild steel', thickness: 2, extras: [], when: 'Within a week' }, size: [300, 200, 90], thickness: 2, contact: { phone: '+2348030000000', whatsapp: true }, state: 'Lagos' } },
+  { ...base, id: 'd8', user_id: 'other', kind: 'make', file_name: 'side-panel.dxf', quantity: 3, status: 'making', amount_ngn: 41000, created_at: ago(9), due_date: ago(1).slice(0, 10) },
 ];
 let profile: Profile = { full_name: 'Ada Obi', company: '', phone: '', address: '', toured_at: null };
 const sent: Record<string, Message[]> = {
@@ -58,10 +60,25 @@ const sampleMakers = (): Maker[] => (makers ??= [
   }),
 ]);
 const sampleJobs = (): Record<string, Job> => (jobs ??= {
-  d6: { request_id: 'd6', maker_id: 'm1', maker_cost_ngn: 42000, delivery_ngn: 5000, maker_due: ago(-2).slice(0, 10), sent_at: ago(1.5), notes: '' },
+  d6: { request_id: 'd6', maker_id: 'm1', maker_cost_ngn: 42000, delivery_ngn: 5000, maker_days: 4, maker_due: ago(-2).slice(0, 10), sent_at: null, notes: '' },
+  d8: { request_id: 'd8', maker_id: 'm3', maker_cost_ngn: 26000, delivery_ngn: 6000, maker_days: 5, maker_due: ago(2).slice(0, 10), sent_at: ago(7), notes: '' },
 });
 
+let quotes: Quote[] | undefined;
+const sampleQuotes = (): Quote[] => (quotes ??= [
+  { request_id: 'd7', maker_id: 'm1', asked_at: ago(0.4), price_ngn: 34000, days: 3 },
+  { request_id: 'd7', maker_id: 'm3', asked_at: ago(0.4), price_ngn: 29500, days: 6 },
+]);
+
 export const demo = {
+  quotes: (id?: string) => sampleQuotes().filter((q) => !id || q.request_id === id),
+  saveQuote(q: Quote) {
+    demo.removeQuote(q);
+    quotes!.push({ ...q });
+  },
+  removeQuote(q: Pick<Quote, 'request_id' | 'maker_id'>) {
+    quotes = sampleQuotes().filter((x) => x.request_id !== q.request_id || x.maker_id !== q.maker_id);
+  },
   makers: () => sampleMakers(),
   saveMaker(m: NewMaker): Maker {
     const saved = { ...m, id: m.id ?? `m${Date.now()}` } as Maker;

@@ -207,3 +207,67 @@ it("keeps each customer's profile to themselves and the team", async () => {
     await leaveTeam(BEN);
   }
 });
+
+it('keeps makers\' prices to the team', async () => {
+  const id = 'aaaaaaaa-0000-0000-0000-000000000001';
+  await addMake(ADA, id);
+  await joinTeam(BEN);
+  let maker = '';
+  try {
+    maker = ((await as(BEN, "insert into makers (code, name) values ('LAG-01', 'Sample') returning id")) as { id: string }[])[0]!.id;
+    await as(BEN, `insert into quotes (request_id, maker_id, asked_at) values ('${id}', '${maker}', now())`);
+    await as(BEN, `insert into quotes (request_id, maker_id, price_ngn, days) values ('${id}', '${maker}', 30000, 4)
+      on conflict (request_id, maker_id) do update set price_ngn = excluded.price_ngn, days = excluded.days`);
+    await as(BEN, `insert into jobs (request_id, maker_id, maker_cost_ngn, maker_days) values ('${id}', '${maker}', 30000, 4)`);
+    expect(await as(BEN, 'select price_ngn, days from quotes')).toEqual([{ price_ngn: 30000, days: 4 }]);
+  } finally {
+    await leaveTeam(BEN);
+  }
+  for (const user of [ADA, BEN]) {
+    expect(await as(user, 'select * from quotes')).toEqual([]);
+    await expect(as(user, `insert into quotes (request_id, maker_id) values ('${id}', '${maker}')`)).rejects.toThrow(/row-level security/);
+  }
+  await expect(as('', 'select * from quotes')).rejects.toThrow(/permission denied/);
+});
+
+it('queues one alert for each thing the team should know, and hands each out once', async () => {
+  const id = 'aaaaaaaa-0000-0000-0000-000000000002';
+  const waiting = async () => (await db.query<{ kind: string }>('select kind from alerts where request_id = $1 order by created_at', [id])).rows.map((r) => r.kind);
+  const say = (user: string, body: string) => as(user, `insert into messages (request_id, body) values ('${id}', '${body}')`);
+
+  // Alerts can't be delivered here (there's no pg_net), and that must not stop the request.
+  await addMake(ADA, id);
+  expect(await waiting()).toEqual(['request']);
+  await say(ADA, 'Hello');
+  await say(ADA, 'Are you there?');
+  expect(await waiting()).toEqual(['request', 'message']);
+  await joinTeam(BEN);
+  try {
+    await say(BEN, 'Yes');
+    await as(BEN, `select team_update('${id}', 'priced', 5000, null)`);
+    expect(await waiting()).toEqual(['request', 'message']);
+  } finally {
+    await leaveTeam(BEN);
+  }
+  await say(ADA, 'Thanks, one more thing');
+  await db.query("insert into payments (reference, request_id, amount_ngn) values ('alert-1', $1, 5000)", [id]);
+  await db.query("select record_payment('alert-1', 500000, 'NGN')");
+  expect(await waiting()).toEqual(['request', 'message', 'message', 'paid']);
+
+  await db.query('update alerts set sent_at = now() where request_id <> $1', [id]);
+  const claim = async () => (await db.query<{ id: string; kind: string; message: string | null }>('select * from claim_alerts()')).rows;
+  const first = await claim();
+  expect(first.map((a) => a.kind).sort()).toEqual(['message', 'message', 'paid', 'request']);
+  expect(first.find((a) => a.kind === 'message')!.message).toBe('Thanks, one more thing');
+  expect(await claim()).toEqual([]);
+
+  // One that didn't go out is tried again; one that did isn't.
+  for (const a of first.slice(1)) await db.query('select alert_sent($1)', [a.id]);
+  await db.query("update alerts set claimed_at = now() - interval '6 minutes'");
+  expect((await claim()).map((a) => a.id)).toEqual([first[0]!.id]);
+
+  for (const user of [ADA, '']) {
+    await expect(as(user, 'select * from alerts')).rejects.toThrow(/permission denied/);
+    await expect(as(user, 'select * from claim_alerts()')).rejects.toThrow(/permission denied/);
+  }
+});

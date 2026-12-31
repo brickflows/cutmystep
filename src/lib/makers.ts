@@ -27,9 +27,20 @@ export interface Job {
   maker_id: string | null;
   maker_cost_ngn: number | null;
   delivery_ngn: number | null;
+  /** How many days they need, once we send them the job. */
+  maker_days: number | null;
   maker_due: string | null;
   sent_at: string | null;
   notes: string;
+}
+
+/** What one maker said they'd charge for a request, and how long they'd take. Blank until they answer. */
+export interface Quote {
+  request_id: string;
+  maker_id: string;
+  asked_at: string | null;
+  price_ngn: number | null;
+  days: number | null;
 }
 
 /** What a maker can do: the ways customers pick to make a part, plus finishing. */
@@ -41,7 +52,7 @@ export const blankMaker = (): NewMaker => ({
   code: '', name: '', contact: '', phone: '', whatsapp: true, email: '', state: 'Lagos', city: '', address: '',
   processes: [], materials: [], max_thickness: null, bed_length: null, bed_width: null, machines: '', rating: null, notes: '', active: true,
 });
-export const blankJob = (requestId: string): Job => ({ request_id: requestId, maker_id: null, maker_cost_ngn: null, delivery_ngn: null, maker_due: null, sent_at: null, notes: '' });
+export const blankJob = (requestId: string): Job => ({ request_id: requestId, maker_id: null, maker_cost_ngn: null, delivery_ngn: null, maker_days: null, maker_due: null, sent_at: null, notes: '' });
 
 /** What the part needs, as far as the order tells us. */
 export function needOf(order: Pick<Order, 'report' | 'brief'>): Need {
@@ -98,7 +109,7 @@ export async function listJobs(): Promise<Job[]> {
 /** The job for one request: blank if nobody's on it yet, or null before the makers migration is applied. */
 export async function getJob(requestId: string): Promise<Job | null> {
   if (import.meta.env.DEV && isDemo()) return demo.job(requestId) ?? blankJob(requestId);
-  const { data, error } = await db().from('jobs').select('request_id, maker_id, maker_cost_ngn, delivery_ngn, maker_due, sent_at, notes').eq('request_id', requestId).maybeSingle();
+  const { data, error } = await db().from('jobs').select('request_id, maker_id, maker_cost_ngn, delivery_ngn, maker_days, maker_due, sent_at, notes').eq('request_id', requestId).maybeSingle();
   if (error) return null;
   return (data as Job | null) ?? blankJob(requestId);
 }
@@ -106,6 +117,21 @@ export async function getJob(requestId: string): Promise<Job | null> {
 export async function saveJob(job: Job) {
   if (import.meta.env.DEV && isDemo()) return demo.saveJob(job);
   must(await db().from('jobs').upsert({ ...job, updated_at: new Date().toISOString() }));
+}
+
+/** The prices makers gave for one request, or for every request. */
+export async function listQuotes(requestId?: string): Promise<Quote[]> {
+  if (import.meta.env.DEV && isDemo()) return demo.quotes(requestId);
+  const query = db().from('quotes').select('request_id, maker_id, asked_at, price_ngn, days');
+  return must(await (requestId ? query.eq('request_id', requestId) : query)) as Quote[];
+}
+export async function saveQuote(quote: Quote) {
+  if (import.meta.env.DEV && isDemo()) return demo.saveQuote(quote);
+  must(await db().from('quotes').upsert({ ...quote, updated_at: new Date().toISOString() }));
+}
+export async function removeQuote(quote: Pick<Quote, 'request_id' | 'maker_id'>) {
+  if (import.meta.env.DEV && isDemo()) return demo.removeQuote(quote);
+  must(await db().from('quotes').delete().eq('request_id', quote.request_id).eq('maker_id', quote.maker_id));
 }
 
 /** The date we tell the customer it will be ready, or null to clear it. */
